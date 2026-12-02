@@ -303,7 +303,16 @@ function Explore({ displayName, answers, autoOpen, onBack }) {
     </div>
     <nav aria-label="하단 메뉴" className="cur-navbar">
       <Icon name="nav-line" className="absolute top-0 left-1/2 -translate-x-1/2" />
-      {nav.map(([label, icon]) => <button type="button" key={icon} aria-current={label === tab ? 'page' : undefined} disabled={label === '마이페이지'} className={`flex flex-col items-center justify-center gap-1 text-[10px] ${label === tab ? 'font-bold text-[#1a1b1f]' : 'text-[#919090]'}`} onClick={() => selectTab(label)}><span className="grid size-6 place-items-center">{icon === 'explore' && !normal ? <Asset name="nav-explore-inactive" /> : label === tab && ['calendar','archive'].includes(icon) ? <Asset name={`nav-${icon}-active`} /> : <Icon name={`nav-${icon}`} className={label === tab && icon === 'home' ? 'nav-home-active' : ''} />}</span>{label}</button>)}
+      {nav.map(([label, icon]) => {
+        const active = label === tab;
+        const exploreMask = `url(${import.meta.env.BASE_URL}assets/cur-nav-explore.svg) center / 24px 24px no-repeat`;
+        return <button type="button" key={icon} aria-current={active ? 'page' : undefined} disabled={label === '마이페이지'} className={`flex flex-col items-center justify-center gap-1 text-[10px] ${active ? 'font-bold text-[#1a1b1f]' : 'text-[#919090]'}`} onClick={() => selectTab(label)}>
+          <span className="grid size-6 place-items-center" aria-hidden="true">
+            {icon === 'explore' ? <span className={`size-6 ${active ? 'bg-[#44474e]' : 'bg-[#e0e2ec]'}`} style={{ mask: exploreMask, WebkitMask: exploreMask }} /> : active && ['calendar', 'archive'].includes(icon) ? <Asset name={`nav-${icon}-active`} /> : <Icon name={`nav-${icon}`} className={active && icon === 'home' ? 'nav-home-active' : ''} />}
+          </span>
+          {label}
+        </button>;
+      })}
     </nav>
     {sheet && detail === null && <MatchSheet displayName={displayName} answers={answers} saved={saved} onBookmark={toggleBookmark} onProgram={openProgram} onClose={closeSheet} />}
   </div>{detail !== null && <DetailScreen key={detail} program={programs[detail]} isSaved={saved.includes(detail)} onSave={() => toggleBookmark(detail)} onBack={() => setDetail(null)} />}</>;
