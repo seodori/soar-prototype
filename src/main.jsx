@@ -1,0 +1,343 @@
+import { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import './styles.css';
+import Intro from './Intro';
+import Keyboard from './Keyboard';
+import Curation from './Curation';
+import { Asset, Dialog, ErrorText, Header, Primary, StatusBar, Title } from './Shared';
+
+const introStages = ['intro-0', 'intro-1', 'intro-2'];
+const stageOrder = ['splash-text', 'splash-logo', ...introStages, 'login', 'terms', 'profile', 'verify', 'curation'];
+const progressByStage = { terms: 25, profile: 50, verify: 50 };
+const terms = ['[필수] 서비스 이용약관', '[필수] 개인정보 수집 및 이용동의', '[선택] 마케팅 정보 수신동의', '[선택] 필수 알림 동의'];
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const demoCode = '6063';
+const digits = value => value.replace(/[^0-9]/g, '');
+
+function Field({ id, label, value, onChange, onFocus, onBlur, placeholder, error, login, active, trailing, ...inputProps }) {
+  return (
+    <div className="h-[84px]">
+      <label htmlFor={id} className="field-label ml-[5px]">{label}</label>
+      <div className={`input-box ${error ? 'input-error' : active ? 'input-filled' : ''}`}>
+        <input {...inputProps} id={id} value={value} onChange={event => onChange(event.target.value)} onFocus={onFocus} onBlur={onBlur} placeholder={placeholder} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
+        {trailing}
+      </div>
+      {error && <ErrorText id={`${id}-error`} login={login}>{error}</ErrorText>}
+    </div>
+  );
+}
+
+function ClearButton({ label, onClick }) {
+  return <button type="button" aria-label={`${label} 지우기`} className="grid h-full w-[38px] shrink-0 place-items-center" onPointerDown={event => event.preventDefault()} onClick={onClick}><Asset name="clear" /></button>;
+}
+
+function TermsScreen({ accepted, setAccepted, onDetails, onNext }) {
+  const all = accepted.every(Boolean);
+  const required = accepted[0] && accepted[1];
+  return (
+    <div className="step-body">
+      <div className="step-content">
+        <Title>{['서비스 이용약관에', '동의해주세요']}</Title>
+        <fieldset className="mt-9">
+          <legend className="sr-only">서비스 이용약관 동의</legend>
+          <label className={`relative flex h-12 cursor-pointer items-center gap-4 rounded-lg border px-[11px] text-sm leading-5 font-semibold ${all ? 'border-[#d5e3ff] bg-[#f3f7fb] text-brand' : 'border-[#f3f3f3] bg-[#f3f3f3] text-[#747474]'}`}>
+            <input type="checkbox" className="peer sr-only" checked={all} onChange={() => setAccepted(terms.map(() => !all))} />
+            <span className="check-icon peer-focus-visible:outline-2"><Asset name={all ? 'check-active' : 'check-inactive'} /></span>
+            약관 전체 동의
+          </label>
+          <div className="mt-[18px]">
+            {terms.map((term, index) => (
+              <div className="flex h-9 items-center justify-between gap-2 pl-3" key={term}>
+                <label className={`flex h-full flex-1 cursor-pointer items-center gap-4 text-xs font-medium ${accepted[index] ? 'text-[#1a1b1f]' : 'text-[#74777f]'}`}>
+                  <input type="checkbox" className="peer sr-only" checked={accepted[index]} onChange={() => setAccepted(values => values.map((value, i) => i === index ? !value : value))} />
+                  <span className="check-icon peer-focus-visible:outline-2"><Asset name={accepted[index] ? 'check-all' : 'check-inactive'} className={accepted[index] ? 'scale-[0.8333]' : ''} /></span>
+                  {term}
+                </label>
+                <button type="button" aria-label={`${term} 상세 보기`} className="grid size-8 place-items-center -mr-1" onClick={() => onDetails(term)}><Asset name="chevron" /></button>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+      <div className="step-footer"><Primary disabled={!required} onClick={onNext}>다음</Primary></div>
+    </div>
+  );
+}
+
+function ProfileScreen({ name, setName, birth, setBirth, identity, setIdentity, onNext }) {
+  const identityRef = useRef(null);
+  const valid = name.trim().length >= 2 && birth.length === 6 && identity.length === 1;
+  return (
+    <form className="step-body" onSubmit={event => { event.preventDefault(); if (valid) onNext(); }}>
+      <div className="step-content">
+        <Title>{['SOAR에서 사용하실', '회원 정보를 입력해주세요']}</Title>
+        <div className="mt-9">
+          <Field id="signup-name" label="이름" value={name} onChange={setName} autoComplete="off" maxLength={30} placeholder="이름을 입력해주세요" trailing={name && <ClearButton label="이름" onClick={() => setName('')} />} />
+          <fieldset className="mt-2">
+            <legend className="field-label mb-1">주민등록번호 앞 7자리</legend>
+            <div className="flex items-center gap-3">
+              <div className={`input-box w-[148px] ${birth.length ? 'input-filled' : ''}`}>
+                <input aria-label="생년월일 6자리" autoComplete="off" inputMode="numeric" maxLength={6} value={birth} className={birth ? 'tracking-[13px]' : ''} placeholder="생년월일" onChange={event => {
+                  const value = digits(event.target.value).slice(0, 6);
+                  setBirth(value);
+                  if (value.length === 6 && birth.length < 6) identityRef.current.focus();
+                }} />
+              </div>
+              <Asset name={birth.length ? 'id-dash-active' : 'id-dash'} />
+              <div className={`input-box w-8 ${identity ? 'input-filled' : ''}`}>
+                <input ref={identityRef} className="id-input" aria-label="주민등록번호 뒷자리 첫 숫자" autoComplete="off" inputMode="numeric" type="password" maxLength={1} value={identity} onChange={event => setIdentity(digits(event.target.value).slice(0, 1))} />
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <div className="step-footer"><Primary type="submit" disabled={!valid}>다음</Primary></div>
+    </form>
+  );
+}
+
+function App() {
+  const [{ stage, previousStage }, setNavigation] = useState({ stage: 'splash-text', previousStage: null });
+  const isBack = stageOrder.indexOf(stage) < stageOrder.indexOf(previousStage);
+  const sceneClass = `scene-motion ${isBack ? 'scene-back' : 'scene-forward'}`;
+  const previousProgress = progressByStage[previousStage] ?? 0;
+  const [accepted, setAccepted] = useState(() => terms.map(() => false));
+  const [name, setName] = useState('');
+  const [birth, setBirth] = useState('');
+  const [identity, setIdentity] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [touched, setTouched] = useState({});
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState('');
+  const [deadline, setDeadline] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const [notice, setNotice] = useState(0);
+  const [keyboardField, setKeyboardField] = useState(null);
+  const [dialog, setDialog] = useState(null);
+  const codeRef = useRef(null);
+
+  useEffect(() => {
+    if (!stage.startsWith('splash-')) return;
+    const timer = setTimeout(() => setNavigation({ stage: stage === 'splash-text' ? 'splash-logo' : 'intro-0', previousStage: stage }), stage === 'splash-text' ? 650 : 950);
+    return () => clearTimeout(timer);
+  }, [stage]);
+
+  useEffect(() => {
+    if (!deadline) return;
+    const tick = () => setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(0), 3600);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  function closeKeyboard() {
+    document.activeElement?.blur?.();
+    setKeyboardField(null);
+  }
+
+  function go(next) {
+    closeKeyboard();
+    if (next !== stage) setNavigation({ stage: next, previousStage: stage });
+  }
+
+  function mark(field) {
+    setTouched(previous => ({ ...previous, [field]: true }));
+  }
+
+  function updateCode(value) {
+    const next = digits(value).slice(0, 6);
+    setCode(next);
+    setCodeError(next.length >= 4 && next !== demoCode ? '인증번호를 다시 확인해주세요' : '');
+    setNotice(0);
+  }
+
+  const loginEmailValid = emailPattern.test(loginEmail.trim());
+  const passwordValid = password.length >= 8 && /[0-9]/.test(password);
+  const signupEmailValid = emailPattern.test(email.trim());
+  const expired = Boolean(deadline) && remaining === 0;
+  const validCode = Boolean(deadline) && !expired && code === demoCode;
+
+  function sendCode() {
+    if (!signupEmailValid) return;
+    updateCode('');
+    setRemaining(180);
+    setDeadline(Date.now() + 180000);
+    setNotice(Date.now());
+    requestAnimationFrame(() => codeRef.current?.focus());
+  }
+
+  function verifyCode() {
+    if (!deadline || expired || code.length < 4) return;
+    if (!validCode) {
+      setCodeError('인증번호를 다시 확인해주세요');
+      return;
+    }
+    setBirth('');
+    setIdentity('');
+    setDeadline(0);
+    setEmail('');
+    setTouched({});
+    updateCode('');
+    go('curation');
+  }
+
+  function keyboardDone() {
+    if (keyboardField === 'signup-email' && signupEmailValid) return sendCode();
+    if (keyboardField === 'signup-code' && code.length >= 4) return verifyCode();
+    closeKeyboard();
+  }
+
+  const fieldSetters = {
+    'login-email': setLoginEmail,
+    'login-password': setPassword,
+    'signup-email': setEmail,
+    'signup-code': updateCode,
+  };
+
+  function typeKey(key) {
+    const input = document.getElementById(keyboardField);
+    if (!input) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const from = key === 'Backspace' && start === end ? Math.max(0, start - 1) : start;
+    const insertion = key === 'Backspace' ? '' : key;
+    const limit = input.maxLength > 0 ? input.maxLength : 254;
+    if (keyboardField === 'signup-code' && /[^0-9]/.test(insertion)) return;
+    if (input.value.length - (end - from) + insertion.length > limit) return;
+    fieldSetters[keyboardField](input.value.slice(0, from) + insertion + input.value.slice(end));
+    requestAnimationFrame(() => input.setSelectionRange(from + insertion.length, from + insertion.length));
+  }
+
+  function keyboardInput(id) {
+    return {
+      inputMode: 'none',
+      onFocus: () => setKeyboardField(id),
+      onBlur: () => mark(id),
+      onKeyDown: event => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === 'Escape' || event.key === 'Enter') {
+          event.preventDefault();
+          if (event.key === 'Escape') closeKeyboard();
+          else keyboardDone();
+        }
+      },
+    };
+  }
+
+  if (stage.startsWith('splash-') || stage.startsWith('intro-')) return <main className="screen">
+    {stage.startsWith('intro-') && <StatusBar />}
+    <div key={stage} className={stage.startsWith('splash-') ? 'scene-motion scene-splash' : sceneClass}>
+      <Intro stage={stage} onNext={() => go(introStages[introStages.indexOf(stage) + 1] || 'login')} onSkip={() => go('login')} onSelect={index => go(introStages[index])} />
+    </div>
+  </main>;
+
+  if (stage === 'curation') return <main className="screen"><StatusBar /><Curation userName={name} onExit={() => go('login')} /></main>;
+
+  const loginErrors = {
+    email: touched['login-email'] && loginEmail && !loginEmailValid ? '이메일을 다시 확인해주세요' : '',
+    password: touched['login-password'] && password && !passwordValid ? '비밀번호를 다시 확인해주세요' : '',
+  };
+  const signupEmailError = touched['signup-email'] && email && !signupEmailValid;
+  const inputCodeError = expired ? '인증 시간이 만료되었어요' : codeError;
+  const time = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+  const keyboardOpen = Boolean(keyboardField);
+
+  function infoDialog(title) {
+    closeKeyboard();
+    setDialog({ title, description: '회원가입 흐름을 체험하는 프로토타입입니다.' });
+  }
+
+  return (
+    <main className="screen" onPointerDown={event => {
+      if (keyboardOpen && !event.target.closest('input, button, label, [data-keyboard]')) closeKeyboard();
+    }}>
+      <StatusBar />
+      <div className={sceneClass} key={stage}>
+      {stage === 'login' && <>
+        <Header close onBack={() => go('intro-2')} />
+        <div className="login-scroll">
+          <div className="px-4 pt-[76px] pb-11">
+            <Title login>{['SOAR 에', '오신 것을 환영해요!']}</Title>
+            <div className="mt-[38px] space-y-[9px]">
+              <Field id="login-email" label="이메일 (아이디)" value={loginEmail} onChange={setLoginEmail} placeholder="이메일을 입력해주세요" active={loginEmailValid} login error={loginErrors.email} autoComplete="off" maxLength={254} trailing={loginEmailValid && <ClearButton label="이메일" onClick={() => setLoginEmail('')} />} {...keyboardInput('login-email')} />
+              <Field id="login-password" label="비밀번호" value={password} onChange={setPassword} placeholder="비밀번호를 입력해주세요" type={showPassword ? 'text' : 'password'} active={passwordValid} login error={loginErrors.password} autoComplete="off" maxLength={100} trailing={password && <>
+                <button type="button" className={`relative grid h-full shrink-0 place-items-center ${passwordValid ? 'w-6' : 'w-[42px]'}`} onPointerDown={event => event.preventDefault()} onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}>
+                  {showPassword ? <><Asset name="eye-pupil" className="absolute" /><Asset name="eye-arc" className="absolute -translate-y-0.5" /></> : <Asset name="eye-hidden" />}
+                </button>
+                {passwordValid && <ClearButton label="비밀번호" onClick={() => setPassword('')} />}
+              </>} {...keyboardInput('login-password')} />
+            </div>
+            <div className="mt-[38px]">
+              <Primary disabled={!loginEmailValid || !passwordValid} onClick={() => infoDialog('로그인')}>로그인</Primary>
+              <button type="button" className="mt-1.5 h-11 w-full rounded-lg border border-[#f2f0f0] text-sm font-bold text-brand" onClick={() => go('terms')}>회원가입</button>
+              <button type="button" className="mx-auto mt-[15px] block h-5 text-xs font-medium text-[#919090]" onClick={() => infoDialog('이메일・비밀번호 찾기')}>이메일・비밀번호 찾기</button>
+            </div>
+            <div className="mt-[47px] flex h-4 items-center gap-3 text-xs font-semibold text-[#74777f]">
+              <span className="divider-slot"><Asset name="divider" /></span>또는<span className="divider-slot"><Asset name="divider" /></span>
+            </div>
+            <button type="button" className="relative mt-5 flex h-[45px] w-full items-center justify-center rounded-md bg-[#fee500] text-[15px] font-semibold text-black/85" onClick={() => infoDialog('카카오 로그인')}>
+              <Asset name="kakao" className="absolute left-3.5" />카카오 로그인
+            </button>
+          </div>
+        </div>
+      </>}
+
+      {stage === 'terms' && <>
+        <Header progress={25} previousProgress={previousProgress} onBack={() => go('login')} />
+        <TermsScreen accepted={accepted} setAccepted={setAccepted} onNext={() => go('profile')} onDetails={title => setDialog({ title, description: '이 약관의 전문은 프로토타입에 포함되어 있지 않아요.' })} />
+      </>}
+
+      {stage === 'profile' && <>
+        <Header progress={50} previousProgress={previousProgress} onBack={() => go('terms')} />
+        <ProfileScreen name={name} setName={setName} birth={birth} setBirth={setBirth} identity={identity} setIdentity={setIdentity} onNext={() => go('verify')} />
+      </>}
+
+      {stage === 'verify' && <>
+        <Header progress={50} previousProgress={previousProgress} onBack={() => { setDeadline(0); updateCode(''); go('profile'); }} />
+        <div className={`step-body ${keyboardOpen ? 'with-keyboard' : ''}`}>
+          <div className="step-content">
+            <Title>{['SOAR에서 사용하실', '이메일을 입력해주세요']}</Title>
+            <div className="mt-9 h-[84px]">
+              <label htmlFor="signup-email" className="field-label ml-[5px]">이메일</label>
+              <div className={`input-box email-box ${signupEmailError ? 'input-error' : signupEmailValid && !deadline ? 'email-filled' : ''}`}>
+                <input id="signup-email" autoComplete="off" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="이메일을 입력해주세요" aria-invalid={Boolean(signupEmailError)} aria-describedby={signupEmailError ? 'signup-email-error' : undefined} disabled={Boolean(deadline)} {...keyboardInput('signup-email')} />
+                <button type="button" className="h-full w-[92px] shrink-0 rounded-r-[3px] bg-brand text-xs font-semibold text-white disabled:bg-[#e0e2ec]" disabled={!signupEmailValid || Boolean(deadline)} onClick={sendCode}>인증메일 요청</button>
+              </div>
+              {signupEmailError && <ErrorText id="signup-email-error">이메일 형식을 다시 확인해주세요</ErrorText>}
+            </div>
+            <div className="mt-[18px]">
+              <label htmlFor="signup-code" className="field-label ml-2">인증번호 입력</label>
+              <div className={`code-box ${inputCodeError ? 'code-error' : validCode ? 'code-valid' : deadline && keyboardField === 'signup-code' ? 'code-focus' : ''}`}>
+                <input id="signup-code" ref={codeRef} value={code} disabled={!deadline || expired} placeholder="4자리 숫자 입력" autoComplete="one-time-code" maxLength={6} onChange={event => updateCode(event.target.value)} aria-invalid={Boolean(inputCodeError)} aria-describedby={inputCodeError ? 'signup-code-error' : undefined} {...keyboardInput('signup-code')} />
+                {deadline > 0 && <span className="pr-2.5 text-base font-bold text-[#444] tabular-nums" aria-label={`남은 시간 ${time}`}>{time}</span>}
+              </div>
+              <div className="h-7 pt-0.5">{inputCodeError && <ErrorText id="signup-code-error" offsetIcon>{inputCodeError}</ErrorText>}</div>
+              <button type="button" className="mx-auto block h-5 text-xs font-semibold text-[#919090]" disabled={!deadline} onClick={sendCode}>새로운 코드 받기</button>
+            </div>
+          </div>
+          <div className={`step-footer relative ${keyboardField === 'signup-email' && !deadline ? 'invisible' : ''}`}>
+            {notice ? <div key={notice} className="notice-motion flex h-12 items-center justify-between rounded bg-[#44474e] pr-3 pl-4 text-sm text-white" role="status">
+              인증 메일이 발송되었어요.<button type="button" className="px-2 py-2 text-xs font-medium text-[#ddd]" onClick={sendCode}>재전송</button>
+            </div> : <Primary disabled={!validCode} onClick={verifyCode}>다음</Primary>}
+          </div>
+        </div>
+      </>}
+
+      {keyboardOpen && <div className="keyboard-panel" data-keyboard><Keyboard mode={keyboardField === 'signup-code' ? 'numeric' : 'text'} onKey={typeKey} onDone={keyboardDone} /></div>}
+      </div>
+      {dialog && <Dialog {...dialog} onClose={() => setDialog(null)} />}
+    </main>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);

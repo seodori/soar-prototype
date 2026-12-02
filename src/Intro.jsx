@@ -1,0 +1,205 @@
+import { useRef } from 'react';
+import { Primary } from './Shared.jsx';
+
+const asset = (file) => `${import.meta.env.BASE_URL}assets/intro-${file}`;
+
+const slides = [
+  {
+    frame: '4002:55051',
+    title: '내가 찾던 지원사업이 여기에!',
+    description: ['나의 정보를 입력하고', '맞춤 지원 사업을 추천받아보세요'],
+    indicator: '9de7d.svg',
+    Artwork: Recommendation,
+  },
+  {
+    frame: '4002:55059',
+    title: '한눈에 알아보는 자격 요건',
+    description: ['직관적인 신청 과정으로', '간편하게 신청해요'],
+    indicator: '1485a.svg',
+    Artwork: Eligibility,
+  },
+  {
+    frame: '4002:55067',
+    title: '정보가 너무 많아 힘들다면?',
+    description: ['궁금한 부분은', 'SOAR AI에게 바로 물어봐요'],
+    indicator: '6bde4.svg',
+    Artwork: Assistant,
+  },
+];
+
+function Layer({ file, x, y, width, transform }) {
+  return (
+    <img
+      alt=""
+      className="pointer-events-none absolute block max-w-none select-none"
+      draggable="false"
+      src={asset(file)}
+      style={{ left: x, top: y, width, transform }}
+    />
+  );
+}
+
+function Recommendation() {
+  return (
+    <>
+      <Layer file="07edf.svg" x={17} y={19} transform="rotate(-90deg)" />
+      <div className="absolute top-[19px] left-[11px] size-[172.667px] overflow-clip">
+        <Layer file="48dd3.png" x={0} y={0} width={172.667} />
+        <Layer file="d4565.svg" x={65} y={15} />
+        <span className="absolute top-[80.1px] left-[138.36px] h-[7.485px] w-[1.996px] rotate-[24.06deg] skew-x-[3.07deg] rounded-[1px] bg-linear-to-b from-[#ffedab] from-51% to-[#f5d562]" />
+        <span className="absolute top-[80.1px] left-[143.42px] h-[10.46px] w-[1.998px] rotate-[32.52deg] -skew-x-2 rounded-[1px] bg-linear-to-b from-[#ffedab] from-51% to-[#f5d562]" />
+        <span className="absolute top-[86.12px] left-[146.93px] h-[8.143px] w-[1.987px] rotate-[47.01deg] scale-y-99 skew-x-[-5.76deg] rounded-[1px] bg-linear-to-b from-[#ffedab] from-51% to-[#f5d562]" />
+      </div>
+    </>
+  );
+}
+
+function Eligibility() {
+  return (
+    <>
+      <Layer file="1b608.svg" x={17} y={14.04} transform="rotate(-12.03deg)" />
+      <Layer file="7e4ce.svg" x={132.5} y={83.25} transform="translate(-50%, -50%) rotate(30deg)" />
+      <div className="absolute top-[31.04px] left-[-6px] size-[172.667px] overflow-clip">
+        <Layer file="db3f4.png" x={7} y={7} width={157} />
+        <Layer file="34739.svg" x={61.38} y={48.54} transform="translate(-50%, -50%) rotate(167.48deg) scaleY(-1)" />
+        <Layer file="fafbb.svg" x={139} y={90} />
+        <Layer file="b1a3f.svg" x={99} y={-1} />
+      </div>
+      <Layer file="096a1.svg" x={153} y={85.04} />
+      <Layer file="a547f.svg" x={134} y={49.04} />
+    </>
+  );
+}
+
+const assistantDetails = [
+  ['8fe9a.svg', 133.8, 125.62],
+  ['3ab50.svg', 124.13, 118.54],
+  ['f42c1.svg', 125.05, 119.33, 162.53],
+  ['71bc3.svg', 124.18, 118.7],
+  ['1f831.svg', 125.22, 110.64],
+  ['2e1e9.svg', 147.86, 105.74],
+  ['d54d5.svg', 112.03, 176.82],
+  ['d5855.svg', 98.79, 167.12],
+];
+
+function Assistant() {
+  return (
+    <>
+      <Layer file="6cf08.svg" x={64} y={73} transform="scaleX(-1)" />
+      <div className="absolute top-[24px] left-[32px] size-[146px] rounded-t-[16px] border-x-4 border-t-4 border-[#b6d4ff]" />
+      <div
+        className="absolute top-[44px] left-[48px] size-[42px] rounded-[21px_21px_21px_0]"
+        style={{ background: 'linear-gradient(129.47deg, #cee3ff 1.2289%, #a0caff 66.106%, #2485ff 110.52%)' }}
+      >
+        <Layer file="434e6.svg" x={9.73} y={11.26} />
+        <Layer file="7e5a6.svg" x={20.73} y={11.16} />
+        <Layer file="6b5fa.svg" x={14.01} y={29.82} transform="translate(-50%, -50%) rotate(-10.15deg) skewX(0.18deg)" />
+      </div>
+      <Layer file="1ee47.svg" x={18} y={97} />
+      <div
+        className="absolute top-[28px] left-[84px] h-[10px] w-[43px] rounded-b"
+        style={{ background: 'linear-gradient(76.75deg, #bcd8ff 25.098%, #f4f9ff 97.404%)' }}
+      />
+      <Layer file="26fcd.png" x={63.91} y={64} width={136} transform="scaleX(-1)" />
+      {assistantDetails.map(([file, x, y, angle = 180]) => (
+        <Layer
+          key={file}
+          file={file}
+          x={x}
+          y={y}
+          transform={`translate(-50%, -50%) rotate(${angle}deg) scaleY(-1)`}
+        />
+      ))}
+      <Layer file="46f0f.svg" x={81.13} y={140.1} />
+    </>
+  );
+}
+
+function Splash({ showLogo }) {
+  return (
+    <div className="relative h-full w-full bg-brand" data-node-id={showLogo ? '4002:54735' : '4002:54727'}>
+      <div className={`absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-[15px] ${showLogo ? 'top-[27.69%]' : 'top-[30.246%]'}`}>
+        {showLogo && (
+          <div className="flex h-[87.885px] w-[90.884px] items-center justify-center">
+            <img alt="" className="translate-x-[0.097px] -translate-y-[1.35px] rotate-[4.13deg]" src={asset('logo.svg')} />
+          </div>
+        )}
+        <img alt="SOAR" className="relative -top-[0.485px]" src={asset('wordmark.svg')} />
+      </div>
+    </div>
+  );
+}
+
+export default function Intro({ stage, onNext, onSkip, onSelect }) {
+  const touchStart = useRef(null);
+  if (stage.startsWith('splash')) {
+    return <Splash showLogo={stage === 'splash-logo'} />;
+  }
+
+  const index = Number(stage.at(-1));
+  const { frame, title, description, indicator, Artwork } = slides[index];
+
+  function handlePointerDown(event) {
+    if (event.pointerType === 'touch') touchStart.current = [event.clientX, event.clientY];
+  }
+
+  function handlePointerUp(event) {
+    if (!touchStart.current) return;
+    const [x, y] = touchStart.current;
+    touchStart.current = null;
+    const distance = event.clientX - x;
+    if (Math.abs(distance) < 48 || Math.abs(distance) <= Math.abs(event.clientY - y)) return;
+    const target = index + (distance < 0 ? 1 : -1);
+    if (target >= 0 && target < slides.length) onSelect(target);
+  }
+
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col overflow-y-auto overscroll-contain bg-white" data-node-id={frame}>
+      <div
+        className="flex min-h-[340px] flex-1 touch-pan-y flex-col items-center justify-center px-2 pt-[21px] text-center"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => { touchStart.current = null; }}
+      >
+        <div className="relative size-[200px] shrink-0" aria-hidden="true">
+          <Artwork />
+        </div>
+        <h1 className="mt-4 text-[clamp(20px,6.67vw,24px)] leading-[29px] font-semibold tracking-normal text-[#1a1b1f]">{title}</h1>
+        <p className="mt-[19px] text-base leading-6 font-bold text-[#919090]">
+          {description[0]}<br />{description[1]}
+        </p>
+      </div>
+      <footer className="shrink-0 px-4 pb-[21px]">
+        <div className="relative flex h-9 justify-center" aria-label="온보딩 화면 선택" role="group">
+          <img alt="" className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 select-none" src={asset(indicator)} />
+          <div className="relative flex h-8">
+            {slides.map((slide, position) => (
+              <button
+                key={slide.frame}
+                type="button"
+                className={`h-full cursor-pointer rounded-sm ${position === index ? 'w-7' : 'w-2.5'}`}
+                aria-label={`온보딩 ${position + 1} / ${slides.length}`}
+                aria-current={position === index ? 'step' : undefined}
+                onClick={() => onSelect(position)}
+              />
+            ))}
+          </div>
+        </div>
+        <Primary onClick={onNext}>
+          {index === slides.length - 1 ? '시작하기' : '다음'}
+        </Primary>
+        <div className="h-11">
+          {index < slides.length - 1 && (
+            <button
+              type="button"
+              className={`h-full w-full cursor-pointer rounded-lg font-bold text-[#919090] ${index === 1 ? 'text-[13px] tracking-[0.52px]' : 'text-sm leading-5'}`}
+              onClick={onSkip}
+            >
+              건너뛰기
+            </button>
+          )}
+        </div>
+      </footer>
+    </div>
+  );
+}
