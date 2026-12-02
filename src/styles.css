@@ -230,6 +230,10 @@
 }
 
 .email-box {
+  border-color: #e4e2e2;
+}
+
+.email-box:has(input:disabled) {
   border-color: transparent;
 }
 
