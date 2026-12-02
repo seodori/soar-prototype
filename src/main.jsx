@@ -118,7 +118,6 @@ function App() {
   const [notice, setNotice] = useState(0);
   const [keyboardField, setKeyboardField] = useState(null);
   const [dialog, setDialog] = useState(null);
-  const codeRef = useRef(null);
 
   useEffect(() => {
     if (!stage.startsWith('splash-')) return;
@@ -169,11 +168,11 @@ function App() {
 
   function sendCode() {
     if (!signupEmailValid) return;
-    updateCode('');
+    updateCode(demoCode);
     setRemaining(180);
     setDeadline(Date.now() + 180000);
     setNotice(Date.now());
-    requestAnimationFrame(() => codeRef.current?.focus());
+    closeKeyboard();
   }
 
   function verifyCode() {
@@ -318,7 +317,7 @@ function App() {
             <div className="mt-[18px]">
               <label htmlFor="signup-code" className="field-label ml-2">인증번호 입력</label>
               <div className={`code-box ${inputCodeError ? 'code-error' : validCode ? 'code-valid' : deadline && keyboardField === 'signup-code' ? 'code-focus' : ''}`}>
-                <input id="signup-code" ref={codeRef} value={code} disabled={!deadline || expired} placeholder="4자리 숫자 입력" autoComplete="one-time-code" maxLength={6} onChange={event => updateCode(event.target.value)} aria-invalid={Boolean(inputCodeError)} aria-describedby={inputCodeError ? 'signup-code-error' : undefined} {...keyboardInput('signup-code')} />
+                <input id="signup-code" value={code} disabled={!deadline || expired} placeholder="4자리 숫자 입력" autoComplete="one-time-code" maxLength={6} onChange={event => updateCode(event.target.value)} aria-invalid={Boolean(inputCodeError)} aria-describedby={inputCodeError ? 'signup-code-error' : undefined} {...keyboardInput('signup-code')} />
                 {deadline > 0 && <span className="pr-2.5 text-base font-bold text-[#444] tabular-nums" aria-label={`남은 시간 ${time}`}>{time}</span>}
               </div>
               <div className="h-7 pt-0.5">{inputCodeError && <ErrorText id="signup-code-error" offsetIcon>{inputCodeError}</ErrorText>}</div>
@@ -326,9 +325,10 @@ function App() {
             </div>
           </div>
           <div className={`step-footer relative ${keyboardField === 'signup-email' && !deadline ? 'invisible' : ''}`}>
-            {notice ? <div key={notice} className="notice-motion flex h-12 items-center justify-between rounded bg-[#44474e] pr-3 pl-4 text-sm text-white" role="status">
-              인증 메일이 발송되었어요.<button type="button" className="px-2 py-2 text-xs font-medium text-[#ddd]" onClick={sendCode}>재전송</button>
-            </div> : <Primary disabled={!validCode} onClick={verifyCode}>다음</Primary>}
+            {notice > 0 && <div key={notice} className="notice-motion mb-2 flex min-h-12 items-center rounded bg-[#44474e] px-4 py-2 text-sm text-white" role="status">
+              데모 인증번호를 자동으로 입력했어요.
+            </div>}
+            <Primary disabled={!validCode} onClick={verifyCode}>다음</Primary>
           </div>
         </div>
       </>}
