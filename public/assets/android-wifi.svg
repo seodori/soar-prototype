@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14.8442" height="12.0655" viewBox="0 0 14.8442 12.0655" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Shape">
+<mask id="mask0_0_180" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="15" height="13">
+<path id="Mask" d="M14.6165 3.707C14.9775 3.266 14.9025 2.603 14.4395 2.269C12.4675 0.842 10.0435 0 7.42251 0C4.80151 0 2.37751 0.842 0.404513 2.269C-0.0584872 2.603 -0.133487 3.266 0.228513 3.707L6.84151 11.791C7.14151 12.157 7.70251 12.157 8.00251 11.791L14.6165 3.707Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_180)">
+<g id="Background" opacity="0.3">
+<path id="Background_2" d="M14.6165 3.707C14.9775 3.266 14.9025 2.603 14.4395 2.269C12.4675 0.842 10.0435 0 7.42251 0C4.80151 0 2.37751 0.842 0.404513 2.269C-0.0584872 2.603 -0.133487 3.266 0.228513 3.707L6.84151 11.791C7.14151 12.157 7.70251 12.157 8.00251 11.791L14.6165 3.707Z" fill-rule="evenodd" clip-rule="evenodd" fill="#44474E"/>
+</g>
+<path id="100%" d="M19.4472 12.025C19.4472 18.652 14.0742 24.025 7.44721 24.025C0.820213 24.025 -4.55279 18.652 -4.55279 12.025C-4.55279 5.398 0.820213 0.025 7.44721 0.025C14.0742 0.025 19.4472 5.398 19.4472 12.025Z" fill-rule="evenodd" clip-rule="evenodd" fill="#44474E"/>
+</g>
+</g>
+</svg>

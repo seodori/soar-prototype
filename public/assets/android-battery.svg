@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="8" height="13" viewBox="0 0 8 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Shape">
+<mask id="mask0_0_250" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="8" height="13">
+<path id="Mask" d="M6 0H2V1H1C0.448 1 0 1.448 0 2V12C0 12.552 0.448 13 1 13H7C7.552 13 8 12.552 8 12V2C8 1.448 7.552 1 7 1H6V0Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_250)">
+<g id="Background" opacity="0.3">
+<path id="Background_2" d="M6 0H2V1H1C0.447715 1 0 1.44772 0 2V12C0 12.5523 0.447715 13 1 13H7C7.55228 13 8 12.5523 8 12V2C8 1.44772 7.55228 1 7 1H6V0Z" fill-rule="evenodd" clip-rule="evenodd" fill="#44474E"/>
+</g>
+<rect id="100%" width="8" height="13" fill="#44474E"/>
+</g>
+</g>
+</svg>
