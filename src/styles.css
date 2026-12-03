@@ -451,3 +451,20 @@
   .screen .onboarding-footer :is(button, button::before, span) { transition: none; }
   .screen .onboarding-footer .onboarding-cta:enabled:active { scale: 1; }
 }
+
+.email-feedback {
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -4px;
+}
+
+.email-feedback[data-visible='true'] {
+  opacity: 1;
+  translate: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .email-feedback { transition: opacity 150ms ease-out, translate 0s 150ms; }
+  .email-feedback[data-visible='true'] { transition: opacity 200ms ease-out, translate 200ms ease-out; }
+  .screen .email-cta { transition: scale 220ms var(--ease-release), background-color 150ms ease-out; }
+}

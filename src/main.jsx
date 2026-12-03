@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './styles.css';
+import { validateEmail } from './emailValidation.js';
 import Intro, { Splash } from './Intro';
 import Keyboard from './Keyboard';
 import Curation from './Curation';
@@ -11,21 +12,42 @@ const introStages = ['intro-0', 'intro-1', 'intro-2'];
 const stageOrder = [...introStages, 'login', 'terms', 'profile', 'verify', 'curation'];
 const progressByStage = { terms: 25, profile: 50, verify: 50 };
 const terms = ['[필수] 서비스 이용약관', '[필수] 개인정보 수집 및 이용동의', '[선택] 마케팅 정보 수신동의', '[선택] 필수 알림 동의'];
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailInputProps = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false, autoComplete: 'email' };
 const demoCode = '6063';
+const demoDigitDelay = 180;
 const digits = value => value.replace(/[^0-9]/g, '');
 
-function Field({ id, label, value, onChange, onFocus, onBlur, placeholder, error, login, active, trailing, ...inputProps }) {
+function Field({ id, label, value, onChange, onFocus, onBlur, placeholder, error, login, active, trailing, emailState, ...inputProps }) {
   return (
     <div className="h-[84px]">
       <label htmlFor={id} className="field-label ml-[5px]">{label}</label>
-      <div className={`input-box ${error ? 'input-error' : active ? 'input-filled' : ''}`}>
+      <div data-email-state={emailState} className={`input-box ${error ? 'input-error' : active ? 'input-filled' : ''}`}>
         <input {...inputProps} id={id} value={value} onChange={event => onChange(event.target.value)} onFocus={onFocus} onBlur={onBlur} placeholder={placeholder} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} />
         {trailing}
       </div>
-      {error && <ErrorText id={`${id}-error`} login={login}>{error}</ErrorText>}
+      {emailState ? <EmailFeedback id={`${id}-error`} error={error} login={login} />
+        : error && <ErrorText id={`${id}-error`} login={login}>{error}</ErrorText>}
     </div>
   );
+}
+
+function EmailFeedback({ id, error, login }) {
+  const [lastError, setLastError] = useState(error);
+  if (error && error !== lastError) setLastError(error);
+  return <div className="relative h-4">
+    <span id={id} role="status" className="sr-only">{error}</span>
+    <div className="email-feedback absolute inset-0" data-visible={Boolean(error)} aria-hidden="true">
+      {lastError && <ErrorText login={login} announce={false}>{error || lastError}</ErrorText>}
+    </div>
+  </div>;
+}
+
+function emailFieldState({ disabled, error, focused, value, valid }) {
+  if (disabled) return 'disabled';
+  if (error) return 'error';
+  if (focused) return value ? 'typing' : 'focused';
+  if (valid) return 'valid';
+  return value ? 'filled' : 'default';
 }
 
 function ClearButton({ label, onClick }) {
@@ -142,11 +164,13 @@ function App() {
   const [touched, setTouched] = useState({});
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [fillingCode, setFillingCode] = useState(false);
   const [codeError, setCodeError] = useState('');
   const [deadline, setDeadline] = useState(0);
   const [remaining, setRemaining] = useState(0);
   const [notice, setNotice] = useState(0);
   const [keyboardField, setKeyboardField] = useState(null);
+  const [focusedField, setFocusedField] = useState(null);
   const [dialog, setDialog] = useState(null);
 
   useEffect(() => {
@@ -154,6 +178,21 @@ function App() {
     const tick = () => setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
     tick();
     const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (!deadline) return;
+    let digitsShown = 0;
+    const timer = setInterval(() => {
+      digitsShown += 1;
+      setCode(demoCode.slice(0, digitsShown));
+      if (digitsShown === demoCode.length) {
+        clearInterval(timer);
+        setFillingCode(false);
+        setNotice(Date.now());
+      }
+    }, demoDigitDelay);
     return () => clearInterval(timer);
   }, [deadline]);
 
@@ -184,19 +223,23 @@ function App() {
     setNotice(0);
   }
 
-  const loginEmailValid = emailPattern.test(loginEmail.trim());
+  const loginValidation = validateEmail(loginEmail);
+  const signupValidation = validateEmail(email);
+  const emailValidations = { 'login-email': loginValidation, 'signup-email': signupValidation };
+  const loginEmailValid = !loginValidation.error;
   const passwordValid = password.length >= 8 && /[0-9]/.test(password);
-  const signupEmailHasHangul = /\p{Script=Hangul}/u.test(email);
-  const signupEmailValid = emailPattern.test(email.trim()) && !signupEmailHasHangul;
+  const signupEmailValid = !signupValidation.error;
   const expired = Boolean(deadline) && remaining === 0;
   const validCode = Boolean(deadline) && !expired && code === demoCode;
 
-  function sendCode() {
-    if (!signupEmailValid) return;
-    updateCode(demoCode);
+  function sendCode(resend = false) {
+    mark('signup-email');
+    if (!signupEmailValid || fillingCode || Boolean(deadline) !== resend) return;
+    setEmail(signupValidation.value);
+    updateCode('');
+    setFillingCode(true);
     setRemaining(180);
     setDeadline(Date.now() + 180000);
-    setNotice(Date.now());
     closeKeyboard();
   }
 
@@ -216,7 +259,12 @@ function App() {
   }
 
   function keyboardDone() {
-    if (keyboardField === 'signup-email' && signupEmailValid) return sendCode();
+    if (keyboardField === 'signup-email') {
+      sendCode();
+      closeKeyboard();
+      return;
+    }
+    if (keyboardField === 'login-email' || keyboardField === 'login-password') return submitLogin();
     if (keyboardField === 'signup-code' && code.length >= 4) return verifyCode();
     closeKeyboard();
   }
@@ -236,7 +284,7 @@ function App() {
     const from = key === 'Backspace' && start === end ? Math.max(0, start - 1) : start;
     const insertion = key === 'Backspace' ? '' : key;
     const limit = input.maxLength > 0 ? input.maxLength : 254;
-    if (keyboardField === 'signup-code' && /[^0-9]/.test(insertion)) return;
+    if (keyboardField === 'signup-code' && (fillingCode || /[^0-9]/.test(insertion))) return;
     if (input.value.length - (end - from) + insertion.length > limit) return;
     fieldSetters[keyboardField](input.value.slice(0, from) + insertion + input.value.slice(end));
     requestAnimationFrame(() => input.setSelectionRange(from + insertion.length, from + insertion.length));
@@ -245,8 +293,17 @@ function App() {
   function keyboardInput(id) {
     return {
       inputMode: 'none',
-      onFocus: () => setKeyboardField(id),
-      onBlur: () => mark(id),
+      onFocus: () => { setFocusedField(id); setKeyboardField(id); },
+      onBlur: () => {
+        setFocusedField(current => current === id ? null : current);
+        const validation = emailValidations[id];
+        if (validation) {
+          fieldSetters[id](validation.value);
+          if (validation.value && validation.error) mark(id);
+        } else {
+          mark(id);
+        }
+      },
       onKeyDown: event => {
         if (event.nativeEvent.isComposing) return;
         if (event.key === 'Escape' || event.key === 'Enter') {
@@ -269,13 +326,26 @@ function App() {
   if (stage === 'curation') return <main className="screen"><StatusBar /><Curation userName={name} onExit={() => go('login')} /></main>;
 
   const loginErrors = {
-    email: touched['login-email'] && loginEmail && !loginEmailValid ? '이메일을 다시 확인해주세요' : '',
+    email: touched['login-email'] ? loginValidation.error : '',
     password: touched['login-password'] && password && !passwordValid ? '비밀번호를 다시 확인해주세요' : '',
   };
-  const signupEmailError = touched['signup-email'] && email && !signupEmailValid;
+  const signupEmailError = touched['signup-email'] && !deadline ? signupValidation.error : '';
+  const loginEmailState = emailFieldState({ error: loginErrors.email, focused: focusedField === 'login-email', value: loginEmail, valid: loginEmailValid });
+  const signupEmailState = emailFieldState({ disabled: Boolean(deadline), error: signupEmailError, focused: focusedField === 'signup-email', value: email, valid: signupEmailValid });
   const inputCodeError = expired ? '인증 시간이 만료되었어요' : codeError;
   const time = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
   const keyboardOpen = Boolean(keyboardField);
+
+  function submitLogin() {
+    mark('login-email');
+    if (!loginEmailValid || !passwordValid) {
+      closeKeyboard();
+      return;
+    }
+    setLoginEmail(loginValidation.value);
+    closeKeyboard();
+    setDialog({ title: '로그인', description: '프로토타입에서는 실제 계정으로 로그인할 수 없어요.' });
+  }
 
   function infoDialog(title) {
     closeKeyboard();
@@ -294,7 +364,7 @@ function App() {
           <div className="px-4 pt-[76px] pb-11">
             <Title login>{['SOAR 에', '오신 것을 환영해요!']}</Title>
             <div className="mt-[38px] space-y-[9px]">
-              <Field id="login-email" label="이메일 (아이디)" value={loginEmail} onChange={setLoginEmail} placeholder="이메일을 입력해주세요" active={loginEmailValid} login error={loginErrors.email} autoComplete="off" maxLength={254} trailing={loginEmailValid && <ClearButton label="이메일" onClick={() => setLoginEmail('')} />} {...keyboardInput('login-email')} />
+              <Field id="login-email" label="이메일 (아이디)" value={loginEmail} onChange={setLoginEmail} placeholder="이메일을 입력해주세요" active={loginEmailValid} login error={loginErrors.email} emailState={loginEmailState} {...emailInputProps} trailing={loginEmailValid && <ClearButton label="이메일" onClick={() => setLoginEmail('')} />} {...keyboardInput('login-email')} />
               <Field id="login-password" label="비밀번호" value={password} onChange={setPassword} placeholder="비밀번호를 입력해주세요" type={showPassword ? 'text' : 'password'} active={passwordValid} login error={loginErrors.password} autoComplete="off" maxLength={100} trailing={password && <>
                 <button type="button" className={`relative grid h-full shrink-0 place-items-center ${passwordValid ? 'w-6' : 'w-[42px]'}`} onPointerDown={event => event.preventDefault()} onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}>
                   {showPassword ? <><Asset name="eye-pupil" className="absolute" /><Asset name="eye-arc" className="absolute -translate-y-0.5" /></> : <Asset name="eye-hidden" />}
@@ -303,7 +373,7 @@ function App() {
               </>} {...keyboardInput('login-password')} />
             </div>
             <div className="mt-[38px]">
-              <Primary disabled={!loginEmailValid || !passwordValid} onClick={() => infoDialog('로그인')}>로그인</Primary>
+              <Primary className="email-cta" disabled={!loginEmailValid || !passwordValid} onClick={submitLogin}>로그인</Primary>
               <button type="button" className="mt-1.5 h-11 w-full rounded-lg border border-[#f2f0f0] text-sm font-bold text-brand" onClick={() => go('terms')}>회원가입</button>
               <button type="button" className="mx-auto mt-[15px] block h-5 text-xs font-medium text-[#919090]" onClick={() => infoDialog('이메일・비밀번호 찾기')}>이메일・비밀번호 찾기</button>
             </div>
@@ -328,38 +398,38 @@ function App() {
       </>}
 
       {stage === 'verify' && <>
-        <Header progress={50} previousProgress={previousProgress} onBack={() => { setDeadline(0); updateCode(''); go('profile'); }} />
+        <Header progress={50} previousProgress={previousProgress} onBack={() => { setDeadline(0); setFillingCode(false); updateCode(''); go('profile'); }} />
         <div className={`step-body ${keyboardOpen ? 'with-keyboard' : ''}`}>
           <div className="step-content">
             <Title>{['SOAR에서 사용하실', '이메일을 입력해주세요']}</Title>
             <div className="mt-9 h-[84px]">
               <label htmlFor="signup-email" className="field-label ml-[5px]">이메일</label>
-              <div className={`input-box email-box ${signupEmailError ? 'input-error' : signupEmailValid && !deadline ? 'email-filled' : ''}`}>
-                <input id="signup-email" autoComplete="off" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="이메일을 입력해주세요" aria-invalid={Boolean(signupEmailError)} aria-describedby={signupEmailError ? 'signup-email-error' : undefined} disabled={Boolean(deadline)} {...keyboardInput('signup-email')} />
-                <button type="button" className="h-full w-[92px] shrink-0 rounded-r-[3px] bg-brand text-xs font-semibold text-white disabled:bg-[#e0e2ec]" disabled={!signupEmailValid || Boolean(deadline)} onClick={sendCode}>인증메일 요청</button>
+              <div data-email-state={signupEmailState} className={`input-box email-box ${signupEmailError ? 'input-error' : signupEmailValid && !deadline ? 'email-filled' : ''}`}>
+                <input id="signup-email" {...emailInputProps} value={email} onChange={event => setEmail(event.target.value)} placeholder="이메일을 입력해주세요" aria-invalid={Boolean(signupEmailError)} aria-describedby={signupEmailError ? 'signup-email-error' : undefined} disabled={Boolean(deadline)} {...keyboardInput('signup-email')} />
+                <button type="button" className="email-cta h-full w-[92px] shrink-0 rounded-r-[3px] bg-brand text-xs font-semibold text-white disabled:bg-[#e0e2ec]" disabled={!signupEmailValid || Boolean(deadline)} onClick={() => sendCode()}>인증메일 요청</button>
               </div>
-              {signupEmailError && <ErrorText id="signup-email-error">{signupEmailHasHangul ? '이메일에는 한글을 입력할 수 없어요.' : '이메일 형식을 다시 확인해주세요'}</ErrorText>}
+              <EmailFeedback id="signup-email-error" error={signupEmailError} />
             </div>
             <div className="mt-[18px]">
               <label htmlFor="signup-code" className="field-label ml-2">인증번호 입력</label>
               <div className={`code-box ${inputCodeError ? 'code-error' : validCode ? 'code-valid' : deadline && keyboardField === 'signup-code' ? 'code-focus' : ''}`}>
-                <input id="signup-code" value={code} disabled={!deadline || expired} placeholder="4자리 숫자 입력" autoComplete="one-time-code" maxLength={6} onChange={event => updateCode(event.target.value)} aria-invalid={Boolean(inputCodeError)} aria-describedby={inputCodeError ? 'signup-code-error' : undefined} {...keyboardInput('signup-code')} />
+                <input id="signup-code" value={code} disabled={!deadline || expired} readOnly={fillingCode} placeholder="4자리 숫자 입력" autoComplete="one-time-code" maxLength={6} onChange={event => updateCode(event.target.value)} aria-invalid={Boolean(inputCodeError)} aria-describedby={inputCodeError ? 'signup-code-error' : undefined} {...keyboardInput('signup-code')} />
                 {deadline > 0 && <span className="pr-2.5 text-base font-bold text-[#444] tabular-nums" aria-label={`남은 시간 ${time}`}>{time}</span>}
               </div>
               <div className="h-7 pt-0.5">{inputCodeError && <ErrorText id="signup-code-error" offsetIcon>{inputCodeError}</ErrorText>}</div>
-              <button type="button" className="mx-auto block h-5 text-xs font-semibold text-[#919090]" disabled={!deadline} onClick={sendCode}>새로운 코드 받기</button>
+              <button type="button" className="mx-auto block h-5 text-xs font-semibold text-[#919090]" disabled={!deadline || fillingCode} onClick={() => sendCode(true)}>새로운 코드 받기</button>
             </div>
           </div>
           <div className={`step-footer relative ${keyboardField === 'signup-email' && !deadline ? 'invisible' : ''}`}>
             {notice > 0 && <div key={notice} className="notice-motion mb-2 flex min-h-12 items-center rounded bg-[#44474e] px-4 py-2 text-sm text-white" role="status">
-              데모 인증번호를 자동으로 입력했어요.
+              실제 메일은 발송되지 않아요. 데모 번호를 입력했어요.
             </div>}
             <Primary disabled={!validCode} onClick={verifyCode}>다음</Primary>
           </div>
         </div>
       </>}
 
-      {keyboardOpen && <div className="keyboard-panel" data-keyboard><Keyboard mode={keyboardField === 'signup-code' ? 'numeric' : 'text'} onKey={typeKey} onDone={keyboardDone} /></div>}
+      {keyboardOpen && <div className="keyboard-panel" data-keyboard><Keyboard key={keyboardField} mode={keyboardField === 'signup-code' ? 'numeric' : emailValidations[keyboardField] ? 'email' : 'text'} onKey={typeKey} onDone={keyboardDone} /></div>}
       </div>
       {dialog && <Dialog {...dialog} onClose={() => setDialog(null)} />}
     </main>

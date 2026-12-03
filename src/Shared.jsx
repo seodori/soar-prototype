@@ -46,8 +46,8 @@ export function Title({ children, login = false }) {
   return <h1 className={login ? 'font-semibold text-[26px] leading-8 [&>span+span]:mt-1' : 'font-semibold text-2xl leading-8'}>{children.map(line => <span key={line} className="block">{line}</span>)}</h1>;
 }
 
-export function ErrorText({ id, children, login = false, offsetIcon = false }) {
-  return <p className="relative flex h-4 items-center gap-0.5 text-[10px] leading-4 text-[#ff3b30]" id={id} role="status">
+export function ErrorText({ id, children, login = false, offsetIcon = false, announce = true }) {
+  return <p className="relative flex h-4 items-center gap-0.5 text-[10px] leading-4 text-[#ff3b30]" id={id} role={announce ? 'status' : undefined}>
     <span className="relative size-3 shrink-0" aria-hidden="true">
       <Asset name={login ? 'login-error' : 'field-error'} className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 ${offsetIcon ? 'top-[30px]' : 'top-1/2'} ${login ? '' : 'scale-50'}`} />
     </span>{children}

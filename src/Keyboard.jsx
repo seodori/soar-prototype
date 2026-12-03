@@ -31,8 +31,8 @@ function KeyboardAsset({ name, className = '' }) {
   return <img alt="" draggable={false} className={`pointer-events-none block max-w-none ${className}`} src={`./assets/keyboard-${name}.svg`} />;
 }
 
-function KeyboardLetters({ onKey, onDone }) {
-  const [language, setLanguage] = useState('korean');
+function KeyboardLetters({ onKey, onDone, email }) {
+  const [language, setLanguage] = useState(email ? 'english' : 'korean');
   const [shifted, setShifted] = useState(false);
   const [symbolMode, setSymbolMode] = useState(false);
 
@@ -84,7 +84,7 @@ function KeyboardLetters({ onKey, onDone }) {
         <Key shade="gray" label={language === 'korean' ? '영어로 전환' : '한글로 전환'} onPress={toggleLanguage}>
           <KeyboardAsset name="language" className={language === 'english' ? 'rotate-180' : ''} />
         </Key>
-        <Key onPress={() => onKey('?')}>?</Key>
+        <Key onPress={() => onKey(email ? '@' : '?')}>{email ? '@' : '?'}</Key>
         <button
           type="button"
           aria-label="띄어쓰기"
@@ -132,5 +132,5 @@ function KeyboardNumbers({ onKey, onDone }) {
 }
 
 export default function Keyboard({ mode = 'text', onKey, onDone }) {
-  return mode === 'numeric' ? <KeyboardNumbers onKey={onKey} onDone={onDone} /> : <KeyboardLetters onKey={onKey} onDone={onDone} />;
+  return mode === 'numeric' ? <KeyboardNumbers onKey={onKey} onDone={onDone} /> : <KeyboardLetters onKey={onKey} onDone={onDone} email={mode === 'email'} />;
 }
