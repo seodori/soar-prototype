@@ -127,7 +127,20 @@ function SuccessArtwork({ playBurst }) {
     };
   }, [playBurst]);
 
-  return <div className="cur-success-art" ref={artwork} dangerouslySetInnerHTML={{ __html: successArtwork }} />;
+  return <div
+    className="cur-success-art"
+    ref={artwork}
+    style={{
+      position: 'absolute',
+      top: 'calc(50% + 9px)',
+      left: '50%',
+      width: 290,
+      maxWidth: '100%',
+      overflow: 'hidden',
+      transform: 'translate(-50%, -50%) scale(var(--graphic-scale, 1))',
+    }}
+    dangerouslySetInnerHTML={{ __html: successArtwork }}
+  />;
 }
 
 function CurationGraphic({ kind, playBurst }) {
