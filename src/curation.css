@@ -76,7 +76,7 @@
 .cur-feature-title { position: absolute; z-index: 1; top: 56px; left: 16px; right: 16px; font-size: 20px; line-height: 30px; font-weight: 600; }
 .cur-success-title { position: absolute; z-index: 1; top: 62px; left: 16px; right: 16px; text-align: center; }
 .cur-success-title h1 { font-size: 24px; line-height: 36px; font-weight: 750; }
-.cur-success-title p { margin-top: 12px; color: #747474; font-size: 15px; font-weight: 600; line-height: 22px; }
+.cur-success-title p { margin-top: 12px; color: #747474; font-size: 15px; font-weight: 500; line-height: 22px; }
 .cur-graphic { --graphic-scale: 1; position: absolute; inset: 0; pointer-events: none; }
 .cur-graphic img { position: absolute; top: 50%; left: 50%; translate: -50% -50%; scale: var(--graphic-scale); }
 .cur-rings { position: absolute; inset: 0; }
