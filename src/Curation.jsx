@@ -39,7 +39,7 @@ const programs = [
 const recommended = [0, 1, 3, 4];
 const nav = [['홈', 'home'], ['둘러보기', 'explore'], ['아카이빙', 'archive'], ['캘린더', 'calendar'], ['마이페이지', 'profile']];
 const matchingDuration = 2000;
-const exploreArrivalDelay = 500;
+const exploreArrivalDelay = 600;
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function hasAnswer(answers, key) {
@@ -81,6 +81,9 @@ function RegionPicker({ value, onSelect, onBack }) {
 }
 
 const confettiEasing = 'cubic-bezier(0.2, 0.7, 0.3, 1)';
+const cannonDuration = 480;
+const burstEnd = 800;
+const confettiDuration = 1100;
 
 function SuccessArtwork({ playBurst }) {
   const artwork = useRef(null);
@@ -96,10 +99,10 @@ function SuccessArtwork({ playBurst }) {
 
     const animations = [cannon.animate([
       { transform: 'scale(1) rotate(0deg)', offset: 0, easing: confettiEasing },
-      { transform: 'scale(.9) rotate(5deg)', offset: 120 / 400, easing: confettiEasing },
-      { transform: 'scale(1.05) rotate(-5deg)', offset: 200 / 400, easing: confettiEasing },
+      { transform: 'scale(.9) rotate(5deg)', offset: 120 / cannonDuration, easing: confettiEasing },
+      { transform: 'scale(1.05) rotate(-5deg)', offset: 240 / cannonDuration, easing: confettiEasing },
       { transform: 'scale(1) rotate(0deg)', offset: 1 },
-    ], { duration: 400 })];
+    ], { duration: cannonDuration })];
 
     particles.forEach((particle, index) => {
       const { x, y, width, height } = particle.getBBox();
@@ -112,9 +115,9 @@ function SuccessArtwork({ playBurst }) {
 
       animations.push(particle.animate([
         { opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(${rotation}deg) scale(.15)`, offset: 0, easing: confettiEasing },
-        { opacity: 1, transform: `translate(${-dx / distance * overshoot}px, ${-dy / distance * overshoot}px) rotate(${-rotation / 4}deg) scale(1)`, offset: (580 - delay) / (800 - delay), easing: confettiEasing },
+        { opacity: 1, transform: `translate(${-dx / distance * overshoot}px, ${-dy / distance * overshoot}px) rotate(${-rotation / 4}deg) scale(1)`, offset: (burstEnd - delay) / (confettiDuration - delay), easing: confettiEasing },
         { opacity: 1, transform: 'none', offset: 1 },
-      ], { duration: 800 - delay, delay, fill: 'backwards' }));
+      ], { duration: confettiDuration - delay, delay, fill: 'backwards' }));
     });
 
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -181,7 +184,7 @@ export default function Curation({ userName, onExit }) {
     const timer = setTimeout(() => {
       setPreviousPage(page);
       setPage(page + 1);
-    }, prefersReducedMotion() ? 250 : matchingDuration);
+    }, matchingDuration);
     return () => clearTimeout(timer);
   }, [page]);
 
@@ -232,7 +235,7 @@ export default function Curation({ userName, onExit }) {
     autoOpen={openOnArrival}
     onStartCuration={openOnArrival ? undefined : () => { setStartedFromHome(true); go(1); }}
   />;
-  if (regionOpen) return <div className="scene-motion scene-forward"><RegionPicker value={answers.region} onBack={back} onSelect={value => { select('region', value); setRegionOpen(false); }} /></div>;
+  if (regionOpen) return <div className="scene-motion scene-forward cur-question-scene"><RegionPicker value={answers.region} onBack={back} onSelect={value => { select('region', value); setRegionOpen(false); }} /></div>;
 
   const shortRegion = page === 1 && !answers.region;
   const review = page === 7;
@@ -241,7 +244,7 @@ export default function Curation({ userName, onExit }) {
   const intro = page === 0;
   const frames = ['53673', shortRegion ? '53504' : '53517', '55474', '55497', '55517', '53630', answers.keywords.length ? '55631' : '55540', '55722', '53661', '55445'];
 
-  return <div key={page} className={`scene-motion ${success ? '' : page < previousPage ? 'scene-back' : 'scene-forward'}`} data-node-id={`4002:${frames[page]}`}>
+  return <div key={page} className={`scene-motion cur-question-scene ${success ? '' : page < previousPage ? 'scene-back' : 'scene-forward'}`} data-node-id={`4002:${frames[page]}`}>
     <Header onBack={back} />
     {(intro || loading || success) ? <>
       <div className="cur-feature">
