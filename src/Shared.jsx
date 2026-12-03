@@ -24,8 +24,7 @@ export function Header({ onBack, close, progress, previousProgress = 0 }) {
     <header className="shrink-0">
       <div className="flex h-14 items-center px-2">
         <button type="button" className="relative grid size-10 place-items-center rounded-lg" onClick={onBack} aria-label={close ? '닫기' : '뒤로 가기'}>
-          <Asset name="back" className="rotate-90" />
-          {close && <Asset name="close" className="absolute" />}
+          {close ? <Asset name="close" /> : <Asset name="back" className="rotate-90" />}
         </button>
       </div>
       {progress && (
