@@ -67,10 +67,6 @@
   .scene-forward { --entry-x: 28px; }
   .scene-back { --entry-x: -22px; }
 
-  .scene-splash img {
-    animation: logo-arrive 280ms var(--ease-arrive) backwards;
-  }
-
   .screen button,
   .check-icon {
     transition: scale 220ms var(--ease-release), background-color 160ms ease-out,
@@ -114,9 +110,50 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-@keyframes logo-arrive {
-  from { opacity: 0; scale: 0.94; }
-  to { opacity: 1; scale: 1; }
+.scene-splash {
+  --splash-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation: splash-fade-out 250ms var(--splash-ease) 1100ms both;
+}
+
+.splash-stroke {
+  stroke-dasharray: 1 1;
+  animation: splash-draw var(--draw-duration) var(--splash-ease) var(--draw-delay) backwards;
+}
+
+.splash-stroke-first { --draw-duration: 500ms; --draw-delay: 0ms; }
+.splash-stroke-second { --draw-duration: 350ms; --draw-delay: 220ms; }
+
+.splash-dot {
+  animation: splash-fade-in 200ms var(--splash-ease) 370ms backwards;
+}
+
+.splash-wordmark {
+  animation: splash-rise 400ms var(--splash-ease) 350ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-splash { animation-duration: 1ms; animation-delay: 0ms; }
+  .splash-stroke, .splash-dot, .splash-wordmark { animation: none; }
+}
+
+@keyframes splash-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes splash-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes splash-rise {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes splash-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes check-pop {

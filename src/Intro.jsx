@@ -115,16 +115,21 @@ function Assistant() {
   );
 }
 
-function Splash({ showLogo }) {
+export function Splash({ onComplete }) {
   return (
-    <div className="relative h-full w-full bg-brand" data-node-id={showLogo ? '4002:54735' : '4002:54727'}>
-      <div className={`absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-[15px] ${showLogo ? 'top-[27.69%]' : 'top-[30.246%]'}`}>
-        {showLogo && (
-          <div className="flex h-[87.885px] w-[90.884px] items-center justify-center">
-            <img alt="" className="translate-x-[0.097px] -translate-y-[1.35px] rotate-[4.13deg]" src={asset('logo.svg')} />
-          </div>
-        )}
-        <img alt="SOAR" className="relative -top-[0.485px]" src={asset('wordmark.svg')} />
+    <div className="scene-splash absolute inset-0 z-50 bg-brand" data-node-id="4002:54735" onAnimationEnd={event => {
+      if (event.target === event.currentTarget) onComplete();
+    }}>
+      <div className="absolute top-[27.69%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-[15px]">
+        <div className="flex h-[87.885px] w-[90.884px] items-center justify-center">
+          {/* Original geometry from public/assets/intro-logo.svg, inlined to animate its strokes. */}
+          <svg aria-hidden="true" className="block translate-x-[0.097px] -translate-y-[1.35px] rotate-[4.13deg]" preserveAspectRatio="none" overflow="visible" width="85.1991" height="84.6605" viewBox="0 0 85.1991 84.6605" fill="none">
+            <circle className="splash-dot" cx="73.6716" cy="28.1948" r="5.20947" fill="white" strokeWidth="0.146189" stroke="white" />
+            <path className="splash-stroke splash-stroke-first" pathLength="1" d="M51.5956 37.1886L34.8914 56.0333C23.7223 67.6675 26.9303 78.7597 34.0032 79.5162C42.5429 80.4294 48.1809 62.3817 28.1588 51.2311C14.1344 43.4206 9.80435 43.7469 6.46443 43.9882L65.9185 2.70172" strokeWidth="6.57851" strokeLinejoin="bevel" stroke="white" />
+            <path className="splash-stroke splash-stroke-second" pathLength="1" d="M51.8628 63.7405L70.7441 72.6655L73.2416 41.9266" strokeWidth="6.57851" strokeLinejoin="bevel" stroke="white" />
+          </svg>
+        </div>
+        <img alt="SOAR" className="splash-wordmark relative -top-[0.485px]" src={asset('wordmark.svg')} />
       </div>
     </div>
   );
@@ -132,10 +137,6 @@ function Splash({ showLogo }) {
 
 export default function Intro({ stage, onNext, onSkip, onSelect }) {
   const touchStart = useRef(null);
-  if (stage.startsWith('splash')) {
-    return <Splash showLogo={stage === 'splash-logo'} />;
-  }
-
   const index = Number(stage.at(-1));
   const { frame, title, description, indicator, Artwork } = slides[index];
 

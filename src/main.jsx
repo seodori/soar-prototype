@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './styles.css';
-import Intro from './Intro';
+import Intro, { Splash } from './Intro';
 import Keyboard from './Keyboard';
 import Curation from './Curation';
 import { Asset, Dialog, ErrorText, Header, Primary, StatusBar, Title } from './Shared';
 
 const introStages = ['intro-0', 'intro-1', 'intro-2'];
-const stageOrder = ['splash-text', 'splash-logo', ...introStages, 'login', 'terms', 'profile', 'verify', 'curation'];
+const stageOrder = [...introStages, 'login', 'terms', 'profile', 'verify', 'curation'];
 const progressByStage = { terms: 25, profile: 50, verify: 50 };
 const terms = ['[필수] 서비스 이용약관', '[필수] 개인정보 수집 및 이용동의', '[선택] 마케팅 정보 수신동의', '[선택] 필수 알림 동의'];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -98,7 +98,8 @@ function ProfileScreen({ name, setName, birth, setBirth, identity, setIdentity, 
 }
 
 function App() {
-  const [{ stage, previousStage }, setNavigation] = useState({ stage: 'splash-text', previousStage: null });
+  const [{ stage, previousStage }, setNavigation] = useState({ stage: 'intro-0', previousStage: null });
+  const [showSplash, setShowSplash] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const isBack = stageOrder.indexOf(stage) < stageOrder.indexOf(previousStage);
   const sceneClass = `scene-motion ${isBack ? 'scene-back' : 'scene-forward'}`;
   const previousProgress = progressByStage[previousStage] ?? 0;
@@ -118,12 +119,6 @@ function App() {
   const [notice, setNotice] = useState(0);
   const [keyboardField, setKeyboardField] = useState(null);
   const [dialog, setDialog] = useState(null);
-
-  useEffect(() => {
-    if (!stage.startsWith('splash-')) return;
-    const timer = setTimeout(() => setNavigation({ stage: stage === 'splash-text' ? 'splash-logo' : 'intro-0', previousStage: stage }), stage === 'splash-text' ? 650 : 950);
-    return () => clearTimeout(timer);
-  }, [stage]);
 
   useEffect(() => {
     if (!deadline) return;
@@ -233,11 +228,12 @@ function App() {
     };
   }
 
-  if (stage.startsWith('splash-') || stage.startsWith('intro-')) return <main className="screen">
-    {stage.startsWith('intro-') && <StatusBar />}
-    <div key={stage} className={stage.startsWith('splash-') ? 'scene-motion scene-splash' : sceneClass}>
+  if (stage.startsWith('intro-')) return <main className="screen">
+    <StatusBar />
+    <div key={stage} className={previousStage === null ? 'scene-motion' : sceneClass} inert={showSplash}>
       <Intro stage={stage} onNext={() => go(introStages[introStages.indexOf(stage) + 1] || 'login')} onSkip={() => go('login')} onSelect={index => go(introStages[index])} />
     </div>
+    {showSplash && <Splash onComplete={() => setShowSplash(false)} />}
   </main>;
 
   if (stage === 'curation') return <main className="screen"><StatusBar /><Curation userName={name} onExit={() => go('login')} /></main>;
