@@ -67,28 +67,57 @@ function TermsScreen({ accepted, setAccepted, onDetails, onNext }) {
 
 function ProfileScreen({ name, setName, birth, setBirth, identity, setIdentity, onNext }) {
   const identityRef = useRef(null);
-  const valid = name.trim().length >= 2 && birth.length === 6 && identity.length === 1;
+  const [identityTouched, setIdentityTouched] = useState(false);
+  const identityValid = /^[1-4]$/.test(identity);
+  let birthError = '';
+  if (birth.length === 6) {
+    const year = Number(birth.slice(0, 2));
+    const month = Number(birth.slice(2, 4));
+    const day = Number(birth.slice(4, 6));
+    const fullYear = (/^[12]$/.test(identity) ? 1900 : 2000) + year;
+    const date = new Date(fullYear, month - 1, day);
+    const today = new Date();
+
+    if (date.getMonth() !== month - 1 || date.getDate() !== day) {
+      birthError = '올바른 생년월일을 입력해주세요.';
+    } else if (identityValid && fullYear > today.getFullYear()) {
+      birthError = '생년월일의 연도는 현재 연도보다 클 수 없어요.';
+    } else if (identityValid && date > today) {
+      birthError = '미래의 날짜는 입력할 수 없어요.';
+    }
+  } else if (identityTouched) {
+    birthError = '생년월일 6자리를 모두 입력해주세요.';
+  }
+
+  const identityError = identity && !identityValid
+    ? '뒷자리 첫 숫자는 1, 2, 3, 4 중 하나여야 해요.'
+    : identityTouched && !identity ? '뒷자리 첫 숫자를 입력해주세요.' : '';
+  const error = birthError || identityError;
+  const valid = name.trim().length >= 2 && birth.length === 6 && identityValid && !birthError;
   return (
     <form className="step-body" onSubmit={event => { event.preventDefault(); if (valid) onNext(); }}>
       <div className="step-content">
         <Title>{['SOAR에서 사용하실', '회원 정보를 입력해주세요']}</Title>
         <div className="mt-9">
           <Field id="signup-name" label="이름" value={name} onChange={setName} autoComplete="off" maxLength={30} placeholder="이름을 입력해주세요" trailing={name && <ClearButton label="이름" onClick={() => setName('')} />} />
-          <fieldset className="mt-2">
+          <fieldset className="mt-2" onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setIdentityTouched(true);
+          }}>
             <legend className="field-label mb-1">주민등록번호 앞 7자리</legend>
             <div className="flex items-center gap-3">
-              <div className={`input-box w-[148px] ${birth.length ? 'input-filled' : ''}`}>
-                <input aria-label="생년월일 6자리" autoComplete="off" inputMode="numeric" maxLength={6} value={birth} className={birth ? 'tracking-[13px]' : ''} placeholder="생년월일" onChange={event => {
+              <div className={`input-box w-[148px] ${birthError ? 'input-error' : birth.length ? 'input-filled' : ''}`}>
+                <input aria-label="생년월일 6자리" aria-invalid={Boolean(birthError)} aria-describedby={birthError ? 'signup-identity-error' : undefined} autoComplete="off" inputMode="numeric" maxLength={6} value={birth} className={birth ? 'tracking-[13px]' : ''} placeholder="생년월일" onChange={event => {
                   const value = digits(event.target.value).slice(0, 6);
                   setBirth(value);
                   if (value.length === 6 && birth.length < 6) identityRef.current.focus();
                 }} />
               </div>
               <Asset name={birth.length ? 'id-dash-active' : 'id-dash'} />
-              <div className={`input-box w-8 ${identity ? 'input-filled' : ''}`}>
-                <input ref={identityRef} className="id-input" aria-label="주민등록번호 뒷자리 첫 숫자" autoComplete="off" inputMode="numeric" type="password" maxLength={1} value={identity} onChange={event => setIdentity(digits(event.target.value).slice(0, 1))} />
+              <div className={`input-box w-8 ${identityError ? 'input-error' : identity ? 'input-filled' : ''}`}>
+                <input ref={identityRef} className="id-input" aria-label="주민등록번호 뒷자리 첫 숫자" aria-invalid={Boolean(identityError)} aria-describedby={identityError ? 'signup-identity-error' : undefined} autoComplete="off" inputMode="numeric" type="password" maxLength={1} value={identity} onChange={event => setIdentity(digits(event.target.value).slice(0, 1))} />
               </div>
             </div>
+            {error && <ErrorText id="signup-identity-error">{error}</ErrorText>}
           </fieldset>
         </div>
       </div>
