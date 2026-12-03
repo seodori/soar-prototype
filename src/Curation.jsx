@@ -6,11 +6,12 @@ import './curation.css';
 const seoul = '강남구 강동구 강북구 강서구 관악구 구로구 서대문구 금천구 노원구 동대문구 동작구 서초구 성북구 송파구 양천구 영등포구 용산구 은평구 종로구 중구 중랑구 광진구 도봉구 마포구 성동구'.split(' ');
 const gyeonggi = '수원시 성남시 고양시 용인시 화성시 부천시 남양주시 안산시 평택시 안양시 파주시 시흥시 김포시 광주시 의정부시 하남시 광명시 군포시 양주시 오산시 이천시 구리시 안성시 의왕시 포천시 양평군 여주시 동두천시 과천시 가평군 연천군'.split(' ');
 const residenceHelp = '지원사업은 주민등록상 거주지를 기준으로 제공돼요.';
+const noAdditionalConditions = '해당 없음';
 const questions = [
   { key: 'region', label: '지역', title: '거주하시는 지역을 알려주세요', description: residenceHelp, hint: '첫 질문부터 차근차근 답해볼까요?' },
   { key: 'job', label: '직업', title: '현재 어떤 일을 하고 계신가요?', description: residenceHelp, rows: [['직장인', '미취업자', '단기근로자'], ['일용근로자', '자영업자', '프리랜서'], ['영농종사자', '(예비)창업자', '해당없음']] },
   { key: 'school', label: '학력', title: '최종 학력을 알려주세요', rows: [['고졸미만', '고교재학', '고졸예정'], ['고교졸업', '대학재학', '대졸예정'], ['대학졸업', '석·박사']] },
-  { key: 'conditions', label: '추가 조건', title: '추가 지원 조건을 선택하세요', description: '중복 선택도 가능해요', hint: '거의 다 왔어요!', rows: [['지역인재', '중소기업', '기혼자', '군인'], ['농업인', '한부모가정', '기초생활수급자'], ['장애인']] },
+  { key: 'conditions', label: '추가 조건', title: '추가 지원 조건을 선택하세요', description: '중복 선택도 가능해요', hint: '거의 다 왔어요!', rows: [['지역인재', '중소기업', '기혼자', '군인'], ['농업인', '한부모가정', '기초생활수급자'], ['장애인', noAdditionalConditions]] },
   { key: 'income', label: '월 소득', title: '소득 구간을 선택하세요', hint: '잘 몰라도 괜찮아요', options: ['기초생활수급자', '무소득 또는 월 50만 원 이하', '월 소득 50 ~ 150만 원', '월 소득 150 ~ 250만 원', '월 소득 250만 원 이상', '잘 모르겠어요'] },
   { key: 'keywords', label: '관심 키워드', title: '관심 있는 키워드를 선택해주세요', description: '최대 5개까지 선택 가능해요', hint: '이제 정확한 추천을 받을 수 있겠는데요?' },
 ];
@@ -39,6 +40,12 @@ const nav = [['홈', 'home'], ['둘러보기', 'explore'], ['아카이빙', 'arc
 const matchingDuration = 2000;
 const exploreArrivalDelay = 500;
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function hasAnswer(answers, key) {
+  const value = answers[key];
+  if (key === 'region') return Boolean(value?.district);
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
+}
 
 function Icon({ name, ...props }) {
   return <Asset name={`cur-${name}`} {...props} />;
@@ -94,6 +101,7 @@ export default function Curation({ userName, onExit }) {
   const [limitMessage, setLimitMessage] = useState(false);
   const displayName = userName.trim() || '쏘아';
   const question = questions[page - 1];
+  const canContinue = question ? hasAnswer(answers, question.key) : page !== 7 || questions.every(({ key }) => hasAnswer(answers, key));
 
   function go(next) {
     setPreviousPage(page);
@@ -127,6 +135,16 @@ export default function Curation({ userName, onExit }) {
     setLimitMessage(false);
   }
 
+  function toggleCondition(value) {
+    if (value === noAdditionalConditions) {
+      select('conditions', answers.conditions.includes(value) ? [] : [value]);
+    } else if (answers.conditions.includes(noAdditionalConditions)) {
+      select('conditions', [value]);
+    } else {
+      toggle('conditions', value);
+    }
+  }
+
   function back() {
     if (regionOpen) return setRegionOpen(false);
     if (editing) { setEditing(false); return go(7); }
@@ -135,6 +153,7 @@ export default function Curation({ userName, onExit }) {
   }
 
   function next() {
+    if (!canContinue) return;
     if (editing) { setEditing(false); return go(7); }
     return go(page + 1);
   }
@@ -170,7 +189,7 @@ export default function Curation({ userName, onExit }) {
         <h1 className="cur-title">{review ? '입력하신 내용들을 확인해주세요!' : question.title}</h1>
         {question?.description && <p className="cur-description">{question.description}</p>}
         {page === 1 && <button type="button" className={`cur-select ${answers.region ? 'font-semibold text-brand' : ''}`} onClick={() => setRegionOpen(true)}>{answers.region?.district || '선택'}<Icon name="down" className={answers.region ? 'cur-blue-arrow' : ''} /></button>}
-        {question?.rows && <div className="cur-options"><Chips rows={question.rows} selected={page === 4 ? answers.conditions : [answers[question.key]]} removeIcon={page === 2} onSelect={label => page === 4 ? toggle('conditions', label) : select(question.key, answers[question.key] === label ? undefined : label)} /></div>}
+        {question?.rows && <div className="cur-options"><Chips rows={question.rows} selected={page === 4 ? answers.conditions : [answers[question.key]]} removeIcon={page === 2} onSelect={page === 4 ? toggleCondition : label => select(question.key, answers[question.key] === label ? undefined : label)} /></div>}
         {page === 5 && <div className="mt-6 flex flex-col gap-[25px]" role="group" aria-label="월 소득">{question.options.map(label => <button type="button" key={label} aria-pressed={answers.income === label} className={`h-10 rounded px-2 text-left ${answers.income === label ? 'font-semibold text-brand' : 'font-medium text-[#555]'}`} onClick={() => select('income', label)}>{label}</button>)}</div>}
         {page === 6 && <div className="cur-keywords">{categories.map(category => <section key={category.icon}>
           <h2 className="flex h-6 items-center gap-2 text-sm font-semibold"><span className="grid size-6 place-items-center"><Icon name={`${category.icon}-sm`} /></span>{category.label}</h2>
@@ -183,7 +202,7 @@ export default function Curation({ userName, onExit }) {
         })}</div>}
       </div>
       {limitMessage && <p role="status" className="cur-limit notice-motion">관심 키워드는 최대 5개까지 선택할 수 있어요.</p>}
-      <CurFooter onBack={page === 1 && !editing ? true : back} onNext={next} disabled={page === 1 && !answers.region}>{editing ? '수정 완료' : '다음'}</CurFooter>
+      <CurFooter onBack={page === 1 && !editing ? true : back} onNext={next} disabled={!canContinue}>{editing ? '수정 완료' : '다음'}</CurFooter>
     </>}
   </div>;
 }
