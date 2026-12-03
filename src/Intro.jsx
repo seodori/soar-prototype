@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Primary } from './Shared.jsx';
 
 const asset = (file) => `${import.meta.env.BASE_URL}assets/intro-${file}`;
@@ -8,21 +8,18 @@ const slides = [
     frame: '4002:55051',
     title: '내가 찾던 지원사업이 여기에!',
     description: ['나의 정보를 입력하고', '맞춤 지원 사업을 추천받아보세요'],
-    indicator: '9de7d.svg',
     Artwork: Recommendation,
   },
   {
     frame: '4002:55059',
     title: '한눈에 알아보는 자격 요건',
     description: ['직관적인 신청 과정으로', '간편하게 신청해요'],
-    indicator: '1485a.svg',
     Artwork: Eligibility,
   },
   {
     frame: '4002:55067',
     title: '정보가 너무 많아 힘들다면?',
     description: ['궁금한 부분은', 'SOAR AI에게 바로 물어봐요'],
-    indicator: '6bde4.svg',
     Artwork: Assistant,
   },
 ];
@@ -138,7 +135,38 @@ export function Splash({ onComplete }) {
 export default function Intro({ stage, onNext, onSkip, onSelect }) {
   const touchStart = useRef(null);
   const index = Number(stage.at(-1));
-  const { frame, title, description, indicator, Artwork } = slides[index];
+  const { frame, title, description, Artwork } = slides[index];
+  const last = index === slides.length - 1;
+  const pending = useRef(null);
+  const [motion, setMotion] = useState(null);
+
+  function select(target) {
+    if (pending.current !== null || target === index) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onSelect(target);
+      return;
+    }
+    pending.current = target;
+    setMotion({ phase: 'exit', direction: target > index ? 1 : -1 });
+  }
+
+  function finishPhase(event) {
+    if (event.target !== event.currentTarget) return;
+    if (event.animationName === 'onboarding-text-exit') {
+      onSelect(pending.current);
+      setMotion(current => ({ ...current, phase: 'enter' }));
+    }
+    if (event.animationName === 'onboarding-text-enter') {
+      pending.current = null;
+      setMotion(null);
+    }
+  }
+
+  function handleNext() {
+    if (pending.current !== null) return;
+    if (last) onNext();
+    else select(index + 1);
+  }
 
   function handlePointerDown(event) {
     if (event.pointerType === 'touch') touchStart.current = [event.clientX, event.clientY];
@@ -151,7 +179,7 @@ export default function Intro({ stage, onNext, onSkip, onSelect }) {
     const distance = event.clientX - x;
     if (Math.abs(distance) < 48 || Math.abs(distance) <= Math.abs(event.clientY - y)) return;
     const target = index + (distance < 0 ? 1 : -1);
-    if (target >= 0 && target < slides.length) onSelect(target);
+    if (target >= 0 && target < slides.length) select(target);
   }
 
   return (
@@ -162,43 +190,51 @@ export default function Intro({ stage, onNext, onSkip, onSelect }) {
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { touchStart.current = null; }}
       >
-        <div className="relative size-[200px] shrink-0" aria-hidden="true">
-          <Artwork />
+        <div
+          key={index}
+          className={`onboarding-content ${motion?.phase ?? ''}`}
+          style={motion ? { '--slide-in': `${35 * motion.direction}px`, '--slide-out': `${-35 * motion.direction}px` } : undefined}
+        >
+          <div className="onboarding-art relative size-[200px] shrink-0" aria-hidden="true">
+            <Artwork />
+          </div>
+          <div className="onboarding-copy" onAnimationEnd={finishPhase}>
+            <h1 className="mt-4 text-[clamp(20px,6.67vw,24px)] leading-[29px] font-semibold tracking-normal text-[#1a1b1f]">{title}</h1>
+            <p className="mt-[19px] text-base leading-6 font-bold text-[#919090]">
+              {description[0]}<br />{description[1]}
+            </p>
+          </div>
         </div>
-        <h1 className="mt-4 text-[clamp(20px,6.67vw,24px)] leading-[29px] font-semibold tracking-normal text-[#1a1b1f]">{title}</h1>
-        <p className="mt-[19px] text-base leading-6 font-bold text-[#919090]">
-          {description[0]}<br />{description[1]}
-        </p>
       </div>
-      <footer className="shrink-0 px-4 pb-[21px]">
-        <div className="relative flex h-9 justify-center" aria-label="온보딩 화면 선택" role="group">
-          <img alt="" className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 select-none" src={asset(indicator)} />
-          <div className="relative flex h-8">
+      <footer className="onboarding-footer shrink-0 px-4 pb-[21px]">
+        <div className="flex h-9 justify-center" aria-label="온보딩 화면 선택" role="group">
+          <div className="flex h-8">
             {slides.map((slide, position) => (
               <button
                 key={slide.frame}
                 type="button"
-                className={`h-full cursor-pointer rounded-sm ${position === index ? 'w-7' : 'w-2.5'}`}
+                className="onboarding-page h-full cursor-pointer rounded-sm"
                 aria-label={`온보딩 ${position + 1} / ${slides.length}`}
                 aria-current={position === index ? 'step' : undefined}
-                onClick={() => onSelect(position)}
+                onClick={() => select(position)}
               />
             ))}
           </div>
         </div>
-        <Primary onClick={onNext}>
-          {index === slides.length - 1 ? '시작하기' : '다음'}
+        <Primary className="onboarding-cta" onClick={handleNext} aria-label={last ? '시작하기' : '다음'}>
+          <span aria-hidden="true" data-visible={!last}>다음</span>
+          <span aria-hidden="true" data-visible={last}>시작하기</span>
         </Primary>
         <div className="h-11">
-          {index < slides.length - 1 && (
-            <button
-              type="button"
-              className={`h-full w-full cursor-pointer rounded-lg font-bold text-[#919090] ${index === 1 ? 'text-[13px] tracking-[0.52px]' : 'text-sm leading-5'}`}
-              onClick={onSkip}
-            >
-              건너뛰기
-            </button>
-          )}
+          <button
+            type="button"
+            className={`onboarding-skip h-full w-full cursor-pointer rounded-lg font-bold text-[#919090] ${index === 0 ? 'text-sm leading-5' : 'text-[13px] tracking-[0.52px]'}`}
+            inert={last}
+            aria-hidden={last}
+            onClick={() => { if (pending.current === null) onSkip(); }}
+          >
+            건너뛰기
+          </button>
         </div>
       </footer>
     </div>

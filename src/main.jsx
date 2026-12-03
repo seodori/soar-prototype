@@ -230,8 +230,8 @@ function App() {
 
   if (stage.startsWith('intro-')) return <main className="screen">
     <StatusBar />
-    <div key={stage} className={previousStage === null ? 'scene-motion' : sceneClass} inert={showSplash}>
-      <Intro stage={stage} onNext={() => go(introStages[introStages.indexOf(stage) + 1] || 'login')} onSkip={() => go('login')} onSelect={index => go(introStages[index])} />
+    <div className="scene-motion" inert={showSplash}>
+      <Intro stage={stage} onNext={() => go('login')} onSkip={() => go('login')} onSelect={index => go(introStages[index])} />
     </div>
     {showSplash && <Splash onComplete={() => setShowSplash(false)} />}
   </main>;
