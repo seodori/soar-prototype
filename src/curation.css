@@ -81,7 +81,16 @@
 .cur-graphic img { position: absolute; top: 50%; left: 50%; translate: -50% -50%; scale: var(--graphic-scale); }
 .cur-rings { position: absolute; inset: 0; }
 .cur-graphic-success > img:first-child { top: calc(50% + 16px); }
-.cur-graphic-success > img:last-child { top: calc(50% + 9px); }
+.cur-success-art {
+  position: absolute;
+  top: calc(50% + 9px);
+  left: 50%;
+  translate: -50% -50%;
+  scale: var(--graphic-scale);
+}
+.cur-success-art svg { overflow: hidden; }
+.cur-success-art [id="vector_2"] { transform-origin: 220px 125px; }
+.cur-success-art [id="image_archive"] > path { transform-box: fill-box; transform-origin: center; }
 
 .cur-explore-scroll { min-height: 0; flex: 1; overflow-y: auto; padding: 16px 16px 32px; scrollbar-width: none; }
 .cur-tab-content { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; flex-direction: column; }
