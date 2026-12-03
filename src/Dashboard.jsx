@@ -15,13 +15,13 @@ export function DashboardHeader({ title, onBack, action }) {
 const skipAsset = file => `${import.meta.env.BASE_URL}assets/home-skip-${file}`;
 
 function HomeCurationBanner({ onStart, onDismiss }) {
-  return <section className="relative mx-4 mt-4 mb-6 rounded-xl bg-white px-3 pt-8 pb-3" data-node-id="4002:54356" aria-label="맞춤 지원 사업">
-    <div className="relative mx-auto h-[153px] w-[190.799px]" aria-hidden="true">
+  return <section className="relative mx-4 mt-4 mb-6 h-[310px] rounded-xl bg-[#f2f4f6]" data-node-id="1462:22167" aria-label="맞춤 지원 사업">
+    <div className="absolute right-[16.2px] top-[38.5px] h-[170px] w-[212px]" aria-hidden="true">
       <div className="absolute inset-[10.06%_16.03%_0_11.95%]">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('e543c.svg')} />
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('d267a.svg')} />
       </div>
       <div className="contents inset-[17.28%_38.2%_17.99%_19.39%]">
-        <div className="absolute aspect-[80.92606442861288/99.03248374115924] flex items-center justify-center left-[19.39%] right-[38.2%] top-[26.44px] [container-type:size]">
+        <div className="absolute aspect-[89.91821069245779/110.03653777615702] flex items-center justify-center left-[19.39%] right-[38.2%] top-[29.38px] [container-type:size]">
           <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(1.93419cqw, 98.7169cqh)', width: 'hypot(98.0658cqw, -1.28306cqh)' }}>
             <div className="relative size-full">
               <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={skipAsset('65066.png')} />
@@ -31,7 +31,7 @@ function HomeCurationBanner({ onStart, onDismiss }) {
         <div className="absolute flex inset-[20.35%_53.72%_56.96%_19.59%] items-center justify-center [container-type:size]">
           <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(1.06604cqw, 97.6762cqh)', width: 'hypot(98.934cqw, -2.32379cqh)' }}>
             <div className="relative size-full">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('d19ac.svg')} />
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('9e2ba.svg')} />
             </div>
           </div>
         </div>
@@ -39,7 +39,7 @@ function HomeCurationBanner({ onStart, onDismiss }) {
           <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(3.18215cqw, 99.2261cqh)', width: 'hypot(96.8178cqw, -0.773921cqh)' }}>
             <div className="relative size-full">
               <div className="absolute inset-[-2.97%_-6.09%]">
-                <img alt="" className="block max-w-none size-full" src={skipAsset('5fda6.svg')} />
+                <img alt="" className="block max-w-none size-full" src={skipAsset('1bda3.svg')} />
               </div>
             </div>
           </div>
@@ -48,40 +48,40 @@ function HomeCurationBanner({ onStart, onDismiss }) {
           <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(2.03521cqw, 98.7811cqh)', width: 'hypot(97.9648cqw, -1.21891cqh)' }}>
             <div className="relative size-full">
               <div className="absolute inset-[-0.43%_-0.56%_-0.34%_-0.28%]">
-                <img alt="" className="block max-w-none size-full" src={skipAsset('477da.svg')} />
+                <img alt="" className="block max-w-none size-full" src={skipAsset('8ccf6.svg')} />
               </div>
             </div>
           </div>
         </div>
       </div>
       <div className="contents inset-[48.65%_77%_22.45%_0]">
-        <div className="absolute bg-[#d4ebff] inset-[48.65%_77%_22.45%_0] rounded-[4.12px] shadow-[0.775px_1.549px_1.549px_0px_rgba(0,0,0,0.15)]" />
-        <div className="absolute bg-white inset-[55.78%_89.87%_25.88%_2.84%] rounded-[1.549px]" />
-        <div className="absolute bg-[#a6ceff] inset-[56.29%_79.73%_42.18%_10.94%] rounded-[1.549px]" />
-        <div className="absolute bg-[#a6ceff] inset-[58.84%_79.73%_39.63%_10.94%] rounded-[1.549px]" />
-        <div className="absolute bg-[#a6ceff] inset-[61.39%_82.57%_37.09%_10.94%] rounded-[1.549px]" />
-        <div className="absolute bg-[#a6ceff] inset-[63.93%_80.95%_34.54%_10.94%] rounded-[1.549px]" />
-        <div className="absolute bg-[#a6ceff] inset-[66.48%_79.73%_31.99%_10.94%] rounded-[1.549px]" />
-        <div className="absolute bg-[#a6ceff] inset-[69.03%_83.79%_29.44%_10.94%] rounded-[1.549px]" />
-        <div className="absolute bg-[#9b9b9b] inset-[51.71%_79.33%_45.23%_2.43%] rounded-[1.549px]" />
+        <div className="absolute bg-[#d4ebff] inset-[48.65%_77%_22.45%_0] rounded-[4.578px] shadow-[0.861px_1.722px_1.722px_0px_rgba(0,0,0,0.15)]" />
+        <div className="absolute bg-white inset-[55.78%_89.87%_25.88%_2.84%] rounded-[1.722px]" />
+        <div className="absolute bg-[#a6ceff] inset-[56.29%_79.73%_42.18%_10.94%] rounded-[1.722px]" />
+        <div className="absolute bg-[#a6ceff] inset-[58.84%_79.73%_39.63%_10.94%] rounded-[1.722px]" />
+        <div className="absolute bg-[#a6ceff] inset-[61.39%_82.57%_37.09%_10.94%] rounded-[1.722px]" />
+        <div className="absolute bg-[#a6ceff] inset-[63.93%_80.95%_34.54%_10.94%] rounded-[1.722px]" />
+        <div className="absolute bg-[#a6ceff] inset-[66.48%_79.73%_31.99%_10.94%] rounded-[1.722px]" />
+        <div className="absolute bg-[#a6ceff] inset-[69.03%_83.79%_29.44%_10.94%] rounded-[1.722px]" />
+        <div className="absolute bg-[#9b9b9b] inset-[51.71%_79.33%_45.23%_2.43%] rounded-[1.722px]" />
       </div>
       <div className="absolute inset-[0_22.89%_66%_52.76%]">
         <div className="absolute inset-[0_-5.01%_-5.96%_-1.67%]">
-          <img alt="" className="block max-w-none size-full" src={skipAsset('31139.svg')} />
+          <img alt="" className="block max-w-none size-full" src={skipAsset('3e7cf.svg')} />
         </div>
       </div>
-      <div className="absolute aspect-[662/426] left-[55.79%] right-0 top-[65.12px]">
+      <div className="absolute aspect-[662/426] left-[55.79%] right-0 top-[72.36px]">
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={skipAsset('2ffca.png')} />
       </div>
     </div>
-    <button type="button" aria-label="맞춤 지원 사업 안내 닫기" className="absolute top-0 right-1 grid size-10 place-items-center rounded-lg" onClick={onDismiss}>
-      <img alt="" src={skipAsset('9ce2a.svg')} />
+    <button type="button" aria-label="맞춤 지원 사업 안내 닫기" className="absolute top-2 right-[5px] grid size-10 place-items-center rounded-lg" onClick={onDismiss}>
+      <img alt="" src={skipAsset('beeae.svg')} />
     </button>
-    <h1 className="mt-3 flex flex-col gap-1 text-lg leading-[normal] font-semibold text-[#46464a]">
-      <span>SOAR 와 함께</span>
+    <h1 className="absolute top-[195px] inset-x-[18px] flex flex-col gap-1 text-lg leading-[normal] font-semibold text-[#46464a]">
+      <span>SOAR와 함께</span>
       <span>적합한 지원 사업을 찾아볼까요?</span>
     </h1>
-    <div className="mt-4">
+    <div className="absolute inset-x-3 top-[257px]">
       <Primary style={{ height: 41, fontWeight: 600 }} onClick={onStart}>지원 사업 찾아보기</Primary>
     </div>
   </section>;
