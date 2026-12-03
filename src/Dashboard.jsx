@@ -6,8 +6,8 @@ const img = (name, className = '') => <Asset name={`nav-${name}`} className={cla
 const png = (name, className = '') => <img className={className} alt="" draggable="false" src={`${import.meta.env.BASE_URL}assets/nav-${name}.png`} />;
 
 export function DashboardHeader({ title, onBack, action }) {
-  return <header className="shrink-0"><div className="flex h-14 items-center gap-2 px-2 text-[#44474e]">
-    <button type="button" aria-label="뒤로 가기" className="grid size-10 place-items-center rounded-lg" onClick={onBack}><Asset name="back" className="rotate-90" /></button>
+  return <header className="shrink-0"><div className={`flex h-14 items-center gap-2 text-[#44474e] ${onBack ? 'px-2' : 'px-4'}`}>
+    {onBack && <button type="button" aria-label="뒤로 가기" className="grid size-10 place-items-center rounded-lg" onClick={onBack}><Asset name="back" className="rotate-90" /></button>}
     <h1 className="flex-1 text-xl font-semibold">{title}</h1>{action}
   </div></header>;
 }
@@ -21,22 +21,22 @@ function HomeCurationBanner({ onStart, onDismiss }) {
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('e543c.svg')} />
       </div>
       <div className="contents inset-[17.28%_38.2%_17.99%_19.39%]">
-        <div className="absolute aspect-[80.92606442861288/99.03248374115924] flex items-center justify-center left-[19.39%] right-[38.2%] top-[26.44px]">
-          <div className="h-full w-full rotate-[-0.92deg]">
+        <div className="absolute aspect-[80.92606442861288/99.03248374115924] flex items-center justify-center left-[19.39%] right-[38.2%] top-[26.44px] [container-type:size]">
+          <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(1.93419cqw, 98.7169cqh)', width: 'hypot(98.0658cqw, -1.28306cqh)' }}>
             <div className="relative size-full">
               <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={skipAsset('65066.png')} />
             </div>
           </div>
         </div>
-        <div className="absolute flex inset-[20.35%_53.72%_56.96%_19.59%] items-center justify-center">
-          <div className="h-full w-full rotate-[-0.92deg]">
+        <div className="absolute flex inset-[20.35%_53.72%_56.96%_19.59%] items-center justify-center [container-type:size]">
+          <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(1.06604cqw, 97.6762cqh)', width: 'hypot(98.934cqw, -2.32379cqh)' }}>
             <div className="relative size-full">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('d19ac.svg')} />
             </div>
           </div>
         </div>
-        <div className="absolute flex inset-[35.62%_41.8%_32.03%_45.24%] items-center justify-center">
-          <div className="h-full w-full rotate-[-0.92deg]">
+        <div className="absolute flex inset-[35.62%_41.8%_32.03%_45.24%] items-center justify-center [container-type:size]">
+          <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(3.18215cqw, 99.2261cqh)', width: 'hypot(96.8178cqw, -0.773921cqh)' }}>
             <div className="relative size-full">
               <div className="absolute inset-[-2.97%_-6.09%]">
                 <img alt="" className="block max-w-none size-full" src={skipAsset('5fda6.svg')} />
@@ -44,8 +44,8 @@ function HomeCurationBanner({ onStart, onDismiss }) {
             </div>
           </div>
         </div>
-        <div className="absolute flex inset-[20.45%_41.57%_18.95%_20.66%] items-center justify-center">
-          <div className="h-full w-full rotate-[-0.92deg]">
+        <div className="absolute flex inset-[20.45%_41.57%_18.95%_20.66%] items-center justify-center [container-type:size]">
+          <div className="flex-none rotate-[-0.92deg]" style={{ height: 'hypot(2.03521cqw, 98.7811cqh)', width: 'hypot(97.9648cqw, -1.21891cqh)' }}>
             <div className="relative size-full">
               <div className="absolute inset-[-0.43%_-0.56%_-0.34%_-0.28%]">
                 <img alt="" className="block max-w-none size-full" src={skipAsset('477da.svg')} />
@@ -77,8 +77,13 @@ function HomeCurationBanner({ onStart, onDismiss }) {
     <button type="button" aria-label="맞춤 지원 사업 안내 닫기" className="absolute top-[10px] right-1.5 grid size-10 place-items-center rounded-lg" onClick={onDismiss}>
       <img alt="" src={skipAsset('9ce2a.svg')} />
     </button>
-    <h1 className="absolute top-[195px] left-[18px] text-lg leading-6 font-semibold text-[#46464a]">SOAR 와 함께<br />적합한 지원 사업을 찾아볼까요?</h1>
-    <Primary className="absolute inset-x-3 top-[257px] h-[41px] w-[calc(100%-24px)] font-semibold" onClick={onStart}>지원 사업 찾아보기</Primary>
+    <h1 className="absolute top-[195px] inset-x-[18px] flex flex-col gap-1 text-lg leading-[normal] font-semibold text-[#46464a]">
+      <span>SOAR 와 함께</span>
+      <span>적합한 지원 사업을 찾아볼까요?</span>
+    </h1>
+    <div className="absolute inset-x-3 top-[257px]">
+      <Primary style={{ height: 41, fontWeight: 600 }} onClick={onStart}>지원 사업 찾아보기</Primary>
+    </div>
   </section>;
 }
 
@@ -115,7 +120,7 @@ export function HomeScreen({ onArchive, onCalendar, onExplore, onMatch, onProgra
   </div>;
 }
 
-export function ArchiveScreen({ saved, programs, completed, onDelete, onComplete, onBack, onProgram, renderList }) {
+export function ArchiveScreen({ saved, programs, completed, onDelete, onComplete, onProgram, renderList }) {
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState([]);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -124,7 +129,7 @@ export function ArchiveScreen({ saved, programs, completed, onDelete, onComplete
   const allSelected = visible.length > 0 && visible.every(id => selected.includes(id));
   function endEdit() { setEditing(false); setSelected([]); }
   return <>
-    <DashboardHeader title={editing ? '편집' : '아카이빙'} onBack={editing ? endEdit : onBack} action={editing ? null : <button className="px-2 py-2 text-base font-semibold" onClick={() => { setFilterOpen(false); setEditing(true); }}>편집</button>} />
+    <DashboardHeader title={editing ? '편집' : '아카이빙'} onBack={editing ? endEdit : undefined} action={editing ? null : <button className="px-2 py-2 text-base font-semibold" onClick={() => { setFilterOpen(false); setEditing(true); }}>편집</button>} />
     <div className={`dashboard-scroll ${editing ? 'archive-edits' : 'archive-content'}`} data-node-id={editing ? '4002:56158' : '4002:55760'}>
       {!editing ? <>
         <button className="archive-banner" onClick={() => setFilter(filter === '신청 완료' ? '전체' : '신청 완료')}><span>신청 완료한 지원 사업</span><strong>{saved.filter(id => completed.includes(id)).length}<span>/{saved.length}개</span></strong>{img('archive-art')}</button>
