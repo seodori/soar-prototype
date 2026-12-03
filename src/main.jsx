@@ -186,7 +186,8 @@ function App() {
 
   const loginEmailValid = emailPattern.test(loginEmail.trim());
   const passwordValid = password.length >= 8 && /[0-9]/.test(password);
-  const signupEmailValid = emailPattern.test(email.trim());
+  const signupEmailHasHangul = /\p{Script=Hangul}/u.test(email);
+  const signupEmailValid = emailPattern.test(email.trim()) && !signupEmailHasHangul;
   const expired = Boolean(deadline) && remaining === 0;
   const validCode = Boolean(deadline) && !expired && code === demoCode;
 
@@ -337,7 +338,7 @@ function App() {
                 <input id="signup-email" autoComplete="off" maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="이메일을 입력해주세요" aria-invalid={Boolean(signupEmailError)} aria-describedby={signupEmailError ? 'signup-email-error' : undefined} disabled={Boolean(deadline)} {...keyboardInput('signup-email')} />
                 <button type="button" className="h-full w-[92px] shrink-0 rounded-r-[3px] bg-brand text-xs font-semibold text-white disabled:bg-[#e0e2ec]" disabled={!signupEmailValid || Boolean(deadline)} onClick={sendCode}>인증메일 요청</button>
               </div>
-              {signupEmailError && <ErrorText id="signup-email-error">이메일 형식을 다시 확인해주세요</ErrorText>}
+              {signupEmailError && <ErrorText id="signup-email-error">{signupEmailHasHangul ? '이메일에는 한글을 입력할 수 없어요.' : '이메일 형식을 다시 확인해주세요'}</ErrorText>}
             </div>
             <div className="mt-[18px]">
               <label htmlFor="signup-code" className="field-label ml-2">인증번호 입력</label>
