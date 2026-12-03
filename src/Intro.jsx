@@ -200,7 +200,7 @@ export default function Intro({ stage, onNext, onSkip, onSelect }) {
           </div>
           <div className="onboarding-copy" onAnimationEnd={finishPhase}>
             <h1 className="mt-4 text-[clamp(20px,6.67vw,24px)] leading-[29px] font-semibold tracking-normal text-[#1a1b1f]">{title}</h1>
-            <p className="mt-[19px] text-base leading-6 font-bold text-[#919090]">
+            <p className="mt-[19px] text-base leading-6 font-medium text-[#919090]">
               {description[0]}<br />{description[1]}
             </p>
           </div>
