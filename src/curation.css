@@ -135,7 +135,8 @@
   .cur-graphic { --graphic-scale: 0.78; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cur-explore-arrival.scene-forward { animation-duration: 440ms; }
+  .cur-question-scene:is(.scene-forward, .scene-back) { animation-duration: 360ms; }
+  .cur-explore-arrival.scene-forward { animation-duration: 520ms; }
   dialog.cur-sheet[open] { animation: sheet-in 480ms var(--ease-arrive) backwards; }
   .cur-sheet-shade { animation: shade-in 330ms ease-out backwards; }
   .cur-rings img {
