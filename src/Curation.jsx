@@ -98,6 +98,7 @@ export default function Curation({ userName, onExit }) {
   const [answers, setAnswers] = useState({ conditions: [], keywords: [] });
   const [editing, setEditing] = useState(false);
   const [openOnArrival, setOpenOnArrival] = useState(false);
+  const [startedFromHome, setStartedFromHome] = useState(false);
   const [limitMessage, setLimitMessage] = useState(false);
   const displayName = userName.trim() || '쏘아';
   const question = questions[page - 1];
@@ -149,6 +150,7 @@ export default function Curation({ userName, onExit }) {
     if (regionOpen) return setRegionOpen(false);
     if (editing) { setEditing(false); return go(7); }
     if (page === 0) return onExit();
+    if (page === 1 && startedFromHome) return go(10);
     return go(page === 9 ? 7 : page - 1);
   }
 
@@ -158,7 +160,13 @@ export default function Curation({ userName, onExit }) {
     return go(page + 1);
   }
 
-  if (page === 10) return <Explore displayName={displayName} answers={answers} autoOpen={openOnArrival} onBack={() => go(previousPage)} />;
+  if (page === 10) return <Explore
+    displayName={displayName}
+    answers={answers}
+    autoOpen={openOnArrival}
+    onBack={() => go(openOnArrival ? 9 : 0)}
+    onStartCuration={openOnArrival ? undefined : () => { setStartedFromHome(true); go(1); }}
+  />;
   if (regionOpen) return <div className="scene-motion scene-forward"><RegionPicker value={answers.region} onBack={back} onSelect={value => { select('region', value); setRegionOpen(false); }} /></div>;
 
   const shortRegion = page === 1 && !answers.region;
@@ -181,7 +189,7 @@ export default function Curation({ userName, onExit }) {
         <CurationGraphic kind={success ? 'success' : loading ? 'loading' : 'intro'} />
         {loading && <p className="sr-only" role="status">맞춤 지원 사업을 찾고 있어요</p>}
       </div>
-      {intro && <CurFooter onNext={next} skip={() => explore(false)}>계속하기</CurFooter>}
+      {intro && <CurFooter onNext={next} skip={() => { setStartedFromHome(false); explore(false); }}>계속하기</CurFooter>}
       {success && <CurFooter onNext={() => explore(true)}>지금 사업 확인하러 가기</CurFooter>}
     </> : <>
       <div className={`cur-scroll ${shortRegion ? 'cur-region-start' : ''}`}>
@@ -202,7 +210,7 @@ export default function Curation({ userName, onExit }) {
         })}</div>}
       </div>
       {limitMessage && <p role="status" className="cur-limit notice-motion">관심 키워드는 최대 5개까지 선택할 수 있어요.</p>}
-      <CurFooter onBack={page === 1 && !editing ? true : back} onNext={next} disabled={!canContinue}>{editing ? '수정 완료' : '다음'}</CurFooter>
+      <CurFooter onBack={page === 1 && !editing && !startedFromHome ? true : back} onNext={next} disabled={!canContinue}>{editing ? '수정 완료' : '다음'}</CurFooter>
     </>}
   </div>;
 }
@@ -251,7 +259,7 @@ function MatchSheet({ displayName, answers, saved, onBookmark, onProgram, onClos
   </>;
 }
 
-function Explore({ displayName, answers, autoOpen, onBack }) {
+function Explore({ displayName, answers, autoOpen, onBack, onStartCuration }) {
   const [sheet, setSheet] = useState(false);
   const [pendingSheet, setPendingSheet] = useState(autoOpen);
   const [saved, setSaved] = useState([0,4,3]);
@@ -260,7 +268,7 @@ function Explore({ displayName, answers, autoOpen, onBack }) {
   const [searching, setSearching] = useState(false);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [tab, setTab] = useState('둘러보기');
+  const [tab, setTab] = useState(onStartCuration ? '홈' : '둘러보기');
   const previousTab = useRef(tab);
   const tabContent = useRef(null);
   const reopen = useRef(null);
@@ -294,7 +302,7 @@ function Explore({ displayName, answers, autoOpen, onBack }) {
   function navigateBack() { if (normal) onBack(); else selectTab('둘러보기'); }
   return <><div className={`scene-motion scene-forward cur-explore ${autoOpen ? 'cur-explore-arrival' : ''}`} style={detail !== null ? { display: 'none' } : undefined} data-node-id={normal ? (sheet ? '4029:77095' : '4002:57097') : undefined}>
     <div ref={tabContent} className="cur-tab-content">
-    {tab === '홈' && <HomeScreen onArchive={() => selectTab('아카이빙')} onCalendar={() => selectTab('캘린더')} onExplore={openExplore} onMatch={openMatches} onProgram={openProgram} />}
+    {tab === '홈' && <HomeScreen onStartCuration={onStartCuration} onArchive={() => selectTab('아카이빙')} onCalendar={() => selectTab('캘린더')} onExplore={openExplore} onMatch={onStartCuration || openMatches} onProgram={openProgram} />}
     {tab === '아카이빙' && <ArchiveScreen saved={saved} programs={programs} completed={completed} onDelete={selected => { setSaved(values => values.filter(id => !selected.includes(id))); setCompleted(values => values.filter(id => !selected.includes(id))); }} onComplete={selected => setCompleted(values => [...new Set([...values,...selected])])} onBack={navigateBack} onProgram={openProgram} renderList={(list,onProgram,selected,onSelect) => <ProgramList ids={list} saved={saved} onProgram={onProgram} selected={selected} onSelect={onSelect} compact />} />}
     <div className={`min-h-0 flex-1 flex-col ${tab === '캘린더' ? 'flex' : 'hidden'}`}>
       <CalendarScreen onBack={navigateBack} onProgram={openProgram} programs={programs} />

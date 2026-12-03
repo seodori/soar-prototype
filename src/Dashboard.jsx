@@ -12,13 +12,86 @@ export function DashboardHeader({ title, onBack, action }) {
   </div></header>;
 }
 
-export function HomeScreen({ onArchive, onCalendar, onExplore, onMatch, onProgram }) {
+const skipAsset = file => `${import.meta.env.BASE_URL}assets/home-skip-${file}`;
+
+function HomeCurationBanner({ onStart, onDismiss }) {
+  return <section className="relative mx-4 mt-14 mb-8 h-[310px] rounded-xl bg-white" data-node-id="4002:54356" aria-label="맞춤 지원 사업">
+    <div className="absolute h-[153px] right-[18px] top-[42px] w-[190.799px]" aria-hidden="true">
+      <div className="absolute inset-[10.06%_16.03%_0_11.95%]">
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('e543c.svg')} />
+      </div>
+      <div className="contents inset-[17.28%_38.2%_17.99%_19.39%]">
+        <div className="absolute aspect-[80.92606442861288/99.03248374115924] flex items-center justify-center left-[19.39%] right-[38.2%] top-[26.44px]">
+          <div className="h-full w-full rotate-[-0.92deg]">
+            <div className="relative size-full">
+              <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={skipAsset('65066.png')} />
+            </div>
+          </div>
+        </div>
+        <div className="absolute flex inset-[20.35%_53.72%_56.96%_19.59%] items-center justify-center">
+          <div className="h-full w-full rotate-[-0.92deg]">
+            <div className="relative size-full">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('d19ac.svg')} />
+            </div>
+          </div>
+        </div>
+        <div className="absolute flex inset-[35.62%_41.8%_32.03%_45.24%] items-center justify-center">
+          <div className="h-full w-full rotate-[-0.92deg]">
+            <div className="relative size-full">
+              <div className="absolute inset-[-2.97%_-6.09%]">
+                <img alt="" className="block max-w-none size-full" src={skipAsset('5fda6.svg')} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute flex inset-[20.45%_41.57%_18.95%_20.66%] items-center justify-center">
+          <div className="h-full w-full rotate-[-0.92deg]">
+            <div className="relative size-full">
+              <div className="absolute inset-[-0.43%_-0.56%_-0.34%_-0.28%]">
+                <img alt="" className="block max-w-none size-full" src={skipAsset('477da.svg')} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="contents inset-[48.65%_77%_22.45%_0]">
+        <div className="absolute bg-[#d4ebff] inset-[48.65%_77%_22.45%_0] rounded-[4.12px] shadow-[0.775px_1.549px_1.549px_0px_rgba(0,0,0,0.15)]" />
+        <div className="absolute bg-white inset-[55.78%_89.87%_25.88%_2.84%] rounded-[1.549px]" />
+        <div className="absolute bg-[#a6ceff] inset-[56.29%_79.73%_42.18%_10.94%] rounded-[1.549px]" />
+        <div className="absolute bg-[#a6ceff] inset-[58.84%_79.73%_39.63%_10.94%] rounded-[1.549px]" />
+        <div className="absolute bg-[#a6ceff] inset-[61.39%_82.57%_37.09%_10.94%] rounded-[1.549px]" />
+        <div className="absolute bg-[#a6ceff] inset-[63.93%_80.95%_34.54%_10.94%] rounded-[1.549px]" />
+        <div className="absolute bg-[#a6ceff] inset-[66.48%_79.73%_31.99%_10.94%] rounded-[1.549px]" />
+        <div className="absolute bg-[#a6ceff] inset-[69.03%_83.79%_29.44%_10.94%] rounded-[1.549px]" />
+        <div className="absolute bg-[#9b9b9b] inset-[51.71%_79.33%_45.23%_2.43%] rounded-[1.549px]" />
+      </div>
+      <div className="absolute inset-[0_22.89%_66%_52.76%]">
+        <div className="absolute inset-[0_-5.01%_-5.96%_-1.67%]">
+          <img alt="" className="block max-w-none size-full" src={skipAsset('31139.svg')} />
+        </div>
+      </div>
+      <div className="absolute aspect-[662/426] left-[55.79%] right-0 top-[65.12px]">
+        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={skipAsset('2ffca.png')} />
+      </div>
+    </div>
+    <button type="button" aria-label="맞춤 지원 사업 안내 닫기" className="absolute top-[10px] right-1.5 grid size-10 place-items-center rounded-lg" onClick={onDismiss}>
+      <img alt="" src={skipAsset('9ce2a.svg')} />
+    </button>
+    <h1 className="absolute top-[195px] left-[18px] text-lg leading-6 font-semibold text-[#46464a]">SOAR 와 함께<br />적합한 지원 사업을 찾아볼까요?</h1>
+    <Primary className="absolute inset-x-3 top-[257px] h-[41px] w-[calc(100%-24px)] font-semibold" onClick={onStart}>지원 사업 찾아보기</Primary>
+  </section>;
+}
+
+export function HomeScreen({ onArchive, onCalendar, onExplore, onMatch, onProgram, onStartCuration }) {
   const homePrograms = [[5, '휘경마을 두레주택 추가입주자 모집'], [6, '청년마음건강지원사업 이용자 모집'], [4, '청년 취업아카데미'], [7, '미래내일 일경험 인턴 모집'], [0, '청년 어학·자격시험 응시료 지원 사업']];
   const [banner, setBanner] = useState(0);
   const banners = [['2025년', '청년 정책이 새로워졌어요!', '청년 정책 바로가기'], ['놓치기 쉬운 지원 사업', '마감 일정을 한눈에 확인해요', '캘린더 열기'], ['나에게 맞는 지원 사업', '저장한 공고를 다시 확인해요', '아카이빙 열기']];
-  return <div className="dashboard-scroll home-content" data-node-id="4002:54357">
-    <h1 className="px-5 pt-10 text-2xl leading-[1.4] font-bold">신청하신<br />지원 사업 결과가 나왔어요!</h1>
-    <div className="home-quick"><button onClick={onCalendar}>{img('home-notice')}지원 결과 <b className="text-brand">2</b></button><button onClick={onCalendar}>{img('home-progress')}신청 진행 현황</button><button onClick={onArchive}>{img('home-bookmark')}저장한 사업</button></div>
+  const [showPrompt, setShowPrompt] = useState(true);
+  return <div className="dashboard-scroll home-content" data-node-id={onStartCuration ? '4002:54161' : '4002:54357'}>
+    {onStartCuration ? (showPrompt ? <HomeCurationBanner onStart={onStartCuration} onDismiss={() => setShowPrompt(false)} /> : <div className="h-8" />) : <>
+      <h1 className="px-5 pt-10 text-2xl leading-[1.4] font-bold">신청하신<br />지원 사업 결과가 나왔어요!</h1>
+      <div className="home-quick"><button onClick={onCalendar}>{img('home-notice')}지원 결과 <b className="text-brand">2</b></button><button onClick={onCalendar}>{img('home-progress')}신청 진행 현황</button><button onClick={onArchive}>{img('home-bookmark')}저장한 사업</button></div>
+    </>}
     <div className="home-banner-track" onTouchStart={event => { event.currentTarget.dataset.touchX = event.touches[0].clientX; }} onTouchEnd={event => { const dx = event.changedTouches[0].clientX - Number(event.currentTarget.dataset.touchX); if (Math.abs(dx) > 35) setBanner((banner + (dx < 0 ? 1 : 2)) % 3); }}>
       <div className="home-banner">
         <button className="home-banner-copy" onClick={[() => onExplore(), onCalendar, onArchive][banner]}><span>{banners[banner][0]}</span><strong>{banners[banner][1]}</strong><span className="home-banner-link">{banners[banner][2]}<span className="home-banner-arrow">{img('home-handle')}</span></span></button>
