@@ -10,7 +10,7 @@ const residenceHelp = '지원사업은 주민등록상 거주지를 기준으로
 const noAdditionalConditions = '해당 없음';
 const questions = [
   { key: 'region', label: '지역', title: '거주하시는 지역을 알려주세요', description: residenceHelp, hint: '첫 질문부터 차근차근 답해볼까요?' },
-  { key: 'job', label: '직업', title: '현재 어떤 일을 하고 계신가요?', description: residenceHelp, rows: [['직장인', '미취업자', '단기근로자'], ['일용근로자', '자영업자', '프리랜서'], ['영농종사자', '(예비)창업자', '해당없음']] },
+  { key: 'job', label: '직업', title: '현재 어떤 일을 하고 계신가요?', description: '현재의 근로 상태에 맞는 지원 사업을 찾아드려요.', rows: [['직장인', '미취업자', '단기근로자'], ['일용근로자', '자영업자', '프리랜서'], ['영농종사자', '(예비)창업자', '해당없음']] },
   { key: 'school', label: '학력', title: '최종 학력을 알려주세요', rows: [['고졸미만', '고교재학', '고졸예정'], ['고교졸업', '대학재학', '대졸예정'], ['대학졸업', '석·박사']] },
   { key: 'conditions', label: '추가 조건', title: '추가 지원 조건을 선택하세요', description: '중복 선택도 가능해요', hint: '거의 다 왔어요!', rows: [['지역인재', '중소기업', '기혼자', '군인'], ['농업인', '한부모가정', '기초생활수급자'], ['장애인', noAdditionalConditions]] },
   { key: 'income', label: '월 소득', title: '소득 구간을 선택하세요', hint: '잘 몰라도 괜찮아요', options: ['기초생활수급자', '무소득 또는 월 50만 원 이하', '월 소득 50 ~ 150만 원', '월 소득 150 ~ 250만 원', '월 소득 250만 원 이상', '잘 모르겠어요'] },
