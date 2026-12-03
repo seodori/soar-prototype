@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Asset, BookmarkIcon, Header, Primary } from './Shared';
 import { ArchiveScreen, CalendarScreen, DetailScreen, HomeScreen } from './Dashboard';
 import './curation.css';
+import successArtwork from '../public/assets/cur-success-art.svg?raw';
 
 const seoul = '강남구 강동구 강북구 강서구 관악구 구로구 서대문구 금천구 노원구 동대문구 동작구 서초구 성북구 송파구 양천구 영등포구 용산구 은평구 종로구 중구 중랑구 광진구 도봉구 마포구 성동구'.split(' ');
 const gyeonggi = '수원시 성남시 고양시 용인시 화성시 부천시 남양주시 안산시 평택시 안양시 파주시 시흥시 김포시 광주시 의정부시 하남시 광명시 군포시 양주시 오산시 이천시 구리시 안성시 의왕시 포천시 양평군 여주시 동두천시 과천시 가평군 연천군'.split(' ');
@@ -79,12 +80,62 @@ function RegionPicker({ value, onSelect, onBack }) {
   </>;
 }
 
-function CurationGraphic({ kind }) {
+const confettiEasing = 'cubic-bezier(0.2, 0.7, 0.3, 1)';
+
+function SuccessArtwork({ playBurst }) {
+  const artwork = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!playBurst || prefersReducedMotion()) return;
+    const svg = artwork.current.querySelector('svg');
+    const mouth = svg.querySelector('[id="vector_4"]');
+    const cannon = svg.querySelector('[id="vector_2"]');
+    const particles = [...svg.querySelectorAll('[id="image_archive"] > path')];
+    const originX = mouth.cx.baseVal.value;
+    const originY = mouth.cy.baseVal.value;
+
+    const animations = [cannon.animate([
+      { transform: 'scale(1) rotate(0deg)', offset: 0, easing: confettiEasing },
+      { transform: 'scale(.9) rotate(5deg)', offset: 120 / 400, easing: confettiEasing },
+      { transform: 'scale(1.05) rotate(-5deg)', offset: 200 / 400, easing: confettiEasing },
+      { transform: 'scale(1) rotate(0deg)', offset: 1 },
+    ], { duration: 400 })];
+
+    particles.forEach((particle, index) => {
+      const { x, y, width, height } = particle.getBBox();
+      const dx = originX - (x + width / 2);
+      const dy = originY - (y + height / 2);
+      const rotation = (index % 2 ? 1 : -1) * (10 + index * 2);
+      const delay = 120 + index * 12;
+      const overshoot = 4 + index % 3;
+      const distance = Math.hypot(dx, dy) || 1;
+
+      animations.push(particle.animate([
+        { opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(${rotation}deg) scale(.15)`, offset: 0, easing: confettiEasing },
+        { opacity: 1, transform: `translate(${-dx / distance * overshoot}px, ${-dy / distance * overshoot}px) rotate(${-rotation / 4}deg) scale(1)`, offset: (580 - delay) / (800 - delay), easing: confettiEasing },
+        { opacity: 1, transform: 'none', offset: 1 },
+      ], { duration: 800 - delay, delay, fill: 'backwards' }));
+    });
+
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function cancelAnimations() { animations.forEach(animation => animation.cancel()); }
+    function handlePreference(event) { if (event.matches) cancelAnimations(); }
+    preference.addEventListener('change', handlePreference);
+    return () => {
+      preference.removeEventListener('change', handlePreference);
+      cancelAnimations();
+    };
+  }, [playBurst]);
+
+  return <div className="cur-success-art" ref={artwork} dangerouslySetInnerHTML={{ __html: successArtwork }} />;
+}
+
+function CurationGraphic({ kind, playBurst }) {
   const success = kind === 'success';
   return <div className={`cur-graphic cur-graphic-${kind}`} aria-hidden="true">
     {success ? <>
       <Icon name="success-bg" />
-      <Icon name="success-art" />
+      <SuccessArtwork playBurst={playBurst} />
     </> : <div className="cur-rings">
       {['ring-a', 'ring-b', 'ring-c'].map(icon => <Icon key={icon} name={icon} />)}
     </div>}
@@ -93,6 +144,7 @@ function CurationGraphic({ kind }) {
 
 export default function Curation({ userName, onExit }) {
   const [page, setPage] = useState(0);
+  const hasLeftSuccess = useRef(false);
   const [previousPage, setPreviousPage] = useState(0);
   const [regionOpen, setRegionOpen] = useState(false);
   const [answers, setAnswers] = useState({ conditions: [], keywords: [] });
@@ -105,6 +157,7 @@ export default function Curation({ userName, onExit }) {
   const canContinue = question ? hasAnswer(answers, question.key) : page !== 7 || questions.every(({ key }) => hasAnswer(answers, key));
 
   function go(next) {
+    if (page === 9) hasLeftSuccess.current = true;
     setPreviousPage(page);
     setPage(next);
     setLimitMessage(false);
@@ -164,7 +217,6 @@ export default function Curation({ userName, onExit }) {
     displayName={displayName}
     answers={answers}
     autoOpen={openOnArrival}
-    onBack={() => go(openOnArrival ? 9 : 0)}
     onStartCuration={openOnArrival ? undefined : () => { setStartedFromHome(true); go(1); }}
   />;
   if (regionOpen) return <div className="scene-motion scene-forward"><RegionPicker value={answers.region} onBack={back} onSelect={value => { select('region', value); setRegionOpen(false); }} /></div>;
@@ -176,7 +228,7 @@ export default function Curation({ userName, onExit }) {
   const intro = page === 0;
   const frames = ['53673', shortRegion ? '53504' : '53517', '55474', '55497', '55517', '53630', answers.keywords.length ? '55631' : '55540', '55722', '53661', '55445'];
 
-  return <div key={page} className={`scene-motion ${page < previousPage ? 'scene-back' : 'scene-forward'}`} data-node-id={`4002:${frames[page]}`}>
+  return <div key={page} className={`scene-motion ${success ? '' : page < previousPage ? 'scene-back' : 'scene-forward'}`} data-node-id={`4002:${frames[page]}`}>
     <Header onBack={back} />
     {(intro || loading || success) ? <>
       <div className="cur-feature">
@@ -186,7 +238,7 @@ export default function Curation({ userName, onExit }) {
           {loading && <h1>{displayName}님과 맞는 지원 사업을<br />찾고있어요</h1>}
           {success && <><h1>{recommended.length}건 찾기 성공!</h1><p>이제부터 {displayName}님께 맞춤화된<br />지원 사업 리스트를 받아 보실 수 있어요</p></>}
         </div>
-        <CurationGraphic kind={success ? 'success' : loading ? 'loading' : 'intro'} />
+        <CurationGraphic kind={success ? 'success' : loading ? 'loading' : 'intro'} playBurst={!hasLeftSuccess.current} />
         {loading && <p className="sr-only" role="status">맞춤 지원 사업을 찾고 있어요</p>}
       </div>
       {intro && <CurFooter onNext={next} skip={() => { setStartedFromHome(false); explore(false); }}>계속하기</CurFooter>}
@@ -259,7 +311,7 @@ function MatchSheet({ displayName, answers, saved, onBookmark, onProgram, onClos
   </>;
 }
 
-function Explore({ displayName, answers, autoOpen, onBack, onStartCuration }) {
+function Explore({ displayName, answers, autoOpen, onStartCuration }) {
   const [sheet, setSheet] = useState(false);
   const [pendingSheet, setPendingSheet] = useState(autoOpen);
   const [saved, setSaved] = useState([0,4,3]);
@@ -299,17 +351,15 @@ function Explore({ displayName, answers, autoOpen, onBack, onStartCuration }) {
   function openProgram(id) { setPendingSheet(false); setDetail(id); }
   function openExplore(filter = '') { selectTab('둘러보기'); setCategory(filter); }
   function openMatches() { openExplore(); openSheet(); }
-  function navigateBack() { if (normal) onBack(); else selectTab('둘러보기'); }
   return <><div className={`scene-motion scene-forward cur-explore ${autoOpen ? 'cur-explore-arrival' : ''}`} style={detail !== null ? { display: 'none' } : undefined} data-node-id={normal ? (sheet ? '4029:77095' : '4002:57097') : undefined}>
     <div ref={tabContent} className="cur-tab-content">
     {tab === '홈' && <HomeScreen onStartCuration={onStartCuration} onArchive={() => selectTab('아카이빙')} onCalendar={() => selectTab('캘린더')} onExplore={openExplore} onMatch={onStartCuration || openMatches} onProgram={openProgram} />}
-    {tab === '아카이빙' && <ArchiveScreen saved={saved} programs={programs} completed={completed} onDelete={selected => { setSaved(values => values.filter(id => !selected.includes(id))); setCompleted(values => values.filter(id => !selected.includes(id))); }} onComplete={selected => setCompleted(values => [...new Set([...values,...selected])])} onBack={navigateBack} onProgram={openProgram} renderList={(list,onProgram,selected,onSelect) => <ProgramList ids={list} saved={saved} onProgram={onProgram} selected={selected} onSelect={onSelect} compact />} />}
+    {tab === '아카이빙' && <ArchiveScreen saved={saved} programs={programs} completed={completed} onDelete={selected => { setSaved(values => values.filter(id => !selected.includes(id))); setCompleted(values => values.filter(id => !selected.includes(id))); }} onComplete={selected => setCompleted(values => [...new Set([...values,...selected])])} onProgram={openProgram} renderList={(list,onProgram,selected,onSelect) => <ProgramList ids={list} saved={saved} onProgram={onProgram} selected={selected} onSelect={onSelect} compact />} />}
     <div className={`min-h-0 flex-1 flex-col ${tab === '캘린더' ? 'flex' : 'hidden'}`}>
-      <CalendarScreen onBack={navigateBack} onProgram={openProgram} programs={programs} />
+      <CalendarScreen onProgram={openProgram} programs={programs} />
     </div>
     {normal && <>
-    <header className="flex h-14 shrink-0 items-center gap-2 px-2 text-[#44474e]">
-      <button type="button" className="grid size-10 place-items-center rounded-lg" aria-label="뒤로 가기" onClick={onBack}><Asset name="back" className="rotate-90" /></button>
+    <header className="flex h-14 shrink-0 items-center gap-2 px-4 text-[#44474e]">
       <h1 className="flex-1 text-xl font-semibold">{tab}</h1>
       {normal && <button type="button" className="grid size-10 place-items-center rounded-lg" aria-label={searching ? '검색 닫기' : '공고 검색'} onClick={() => { setSearching(value => !value); setSearch(''); }}><Icon name="search" /></button>}
     </header>
