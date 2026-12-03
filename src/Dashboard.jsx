@@ -15,8 +15,8 @@ export function DashboardHeader({ title, onBack, action }) {
 const skipAsset = file => `${import.meta.env.BASE_URL}assets/home-skip-${file}`;
 
 function HomeCurationBanner({ onStart, onDismiss }) {
-  return <section className="relative mx-4 mt-14 mb-8 h-[310px] rounded-xl bg-white" data-node-id="4002:54356" aria-label="맞춤 지원 사업">
-    <div className="absolute h-[153px] right-[18px] top-[42px] w-[190.799px]" aria-hidden="true">
+  return <section className="relative mx-4 mt-4 mb-6 rounded-xl bg-white px-3 pt-8 pb-3" data-node-id="4002:54356" aria-label="맞춤 지원 사업">
+    <div className="relative mx-auto h-[153px] w-[190.799px]" aria-hidden="true">
       <div className="absolute inset-[10.06%_16.03%_0_11.95%]">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={skipAsset('e543c.svg')} />
       </div>
@@ -74,14 +74,14 @@ function HomeCurationBanner({ onStart, onDismiss }) {
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={skipAsset('2ffca.png')} />
       </div>
     </div>
-    <button type="button" aria-label="맞춤 지원 사업 안내 닫기" className="absolute top-[10px] right-1.5 grid size-10 place-items-center rounded-lg" onClick={onDismiss}>
+    <button type="button" aria-label="맞춤 지원 사업 안내 닫기" className="absolute top-0 right-1 grid size-10 place-items-center rounded-lg" onClick={onDismiss}>
       <img alt="" src={skipAsset('9ce2a.svg')} />
     </button>
-    <h1 className="absolute top-[195px] inset-x-[18px] flex flex-col gap-1 text-lg leading-[normal] font-semibold text-[#46464a]">
+    <h1 className="mt-3 flex flex-col gap-1 text-lg leading-[normal] font-semibold text-[#46464a]">
       <span>SOAR 와 함께</span>
       <span>적합한 지원 사업을 찾아볼까요?</span>
     </h1>
-    <div className="absolute inset-x-3 top-[257px]">
+    <div className="mt-4">
       <Primary style={{ height: 41, fontWeight: 600 }} onClick={onStart}>지원 사업 찾아보기</Primary>
     </div>
   </section>;
