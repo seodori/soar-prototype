@@ -436,9 +436,88 @@ function App() {
   );
 }
 
+const desktopStyles = `
+.desktop-intro {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  body {
+    --desktop-shell-width: min(calc(100vw - 96px), 1040px);
+    --desktop-app-center: calc(50% + var(--desktop-shell-width) / 2 - 180px);
+    background:
+      radial-gradient(ellipse 95% 74% at 69% 113%, #9dcaff 0 43%, transparent 43.3%),
+      radial-gradient(ellipse 99% 76% at 91% 109%, #c4deff 0 58%, transparent 58.3%),
+      #edf5ff;
+    background-attachment: fixed;
+  }
+
+  .desktop-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: center;
+    gap: clamp(40px, 7vw, 112px);
+    width: var(--desktop-shell-width);
+    margin-inline: auto;
+  }
+
+  .desktop-intro {
+    display: block;
+    padding-block: 32px;
+    color: #102c50;
+  }
+
+  .desktop-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #1768cc;
+  }
+
+  .desktop-brand img:first-child { width: 28px; }
+  .desktop-brand img:last-child { width: 72px; }
+
+  .desktop-intro h1 {
+    margin-top: clamp(24px, 6vh, 60px);
+    font-size: clamp(44px, 5.4vw, 80px);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+  }
+
+  .desktop-intro p {
+    margin-top: 24px;
+    color: #325574;
+    font-size: clamp(15px, 1.65vw, 20px);
+    font-weight: 500;
+    line-height: 1.65;
+  }
+
+  .desktop-app .screen {
+    border-radius: 20px;
+    outline: 1px solid #1a4d861a;
+    box-shadow: 0 20px 68px #16457b29;
+  }
+
+  .desktop-app .cur-sheet {
+    left: var(--desktop-app-center);
+  }
+
+  .desktop-app dialog:not(.cur-sheet) {
+    left: var(--desktop-app-center);
+    right: auto;
+    translate: -50% 0;
+  }
+}
+`;
+
 function DesktopLayout() {
   const assets = `${import.meta.env.BASE_URL}assets/`;
-  return <div className="desktop-shell">
+  return <>
+    <style>{desktopStyles}</style>
+    <div className="desktop-shell">
     <aside className="desktop-intro" aria-labelledby="desktop-intro-title">
       <div className="desktop-brand">
         <img src={`${assets}intro-logo.svg`} alt="" />
@@ -448,7 +527,8 @@ function DesktopLayout() {
       <p>주거, 일자리, 교육, 복지문화까지.<br />내 조건에 맞는 지원 사업을 SOAR에서 만나보세요.</p>
     </aside>
     <div className="desktop-app"><App /></div>
-  </div>;
+    </div>
+  </>;
 }
 
 createRoot(document.getElementById('root')).render(<DesktopLayout />);
