@@ -443,12 +443,6 @@ const desktopStyles = `
 
 @media (min-width: 900px) {
   body {
-    --desktop-shell-width: min(calc(100vw - 96px), 1040px);
-    --desktop-app-center: calc(50% + var(--desktop-shell-width) / 2 - 180px);
-    background:
-      radial-gradient(ellipse 95% 74% at 69% 113%, #9dcaff 0 43%, transparent 43.3%),
-      radial-gradient(ellipse 99% 76% at 91% 109%, #c4deff 0 58%, transparent 58.3%),
-      #edf5ff;
     --desktop-shell-width: min(calc(100vw - 64px), 1216px);
     --desktop-right-inset: clamp(0px, calc((100vw - 1100px) * 0.215), 73px);
     --desktop-app-center: calc(50% + var(--desktop-shell-width) / 2 - var(--desktop-right-inset) - 180px);
@@ -460,7 +454,6 @@ const desktopStyles = `
     display: grid;
     grid-template-columns: minmax(0, 1fr) 360px;
     align-items: center;
-    gap: clamp(40px, 7vw, 112px);
     gap: clamp(24px, 5vw, 72px);
     width: var(--desktop-shell-width);
     margin-inline: auto;
@@ -469,18 +462,14 @@ const desktopStyles = `
 
   .desktop-intro {
     display: block;
-    padding-block: 32px;
-    color: #102c50;
     padding-block: 24px;
     translate: 0 4.4px;
     color: white;
   }
 
   .desktop-brand {
-    display: inline-flex;
     display: flex;
     align-items: center;
-    gap: 10px;
     gap: 12.5px;
     width: fit-content;
     height: 60px;
@@ -488,23 +477,15 @@ const desktopStyles = `
 
   .desktop-brand-symbol {
     display: grid;
-    width: 50.125px;
-    height: 48.471px;
     width: 62.656px;
     height: 60.589px;
     place-items: center;
   }
 
   .desktop-brand-symbol img { transform: rotate(4.13deg); }
-  .desktop-brand-wordmark img { margin-inline: -0.64px; }
   .desktop-brand-wordmark img { margin-inline: -0.8px; }
 
   .desktop-intro h1 {
-    margin-top: 8px;
-    font-size: clamp(44px, 5.9vw, 60px);
-    font-weight: 600;
-    line-height: 120%;
-    letter-spacing: -0.055em;
     margin: 36.6px 0 0 3px;
     font-size: clamp(25px, 2.78vw, 40px);
     font-weight: 400;
@@ -529,11 +510,6 @@ const desktopStyles = `
   .desktop-highlight img + img { left: 1.14em; }
 
   .desktop-intro p {
-    margin-top: 24px;
-    color: #325574;
-    font-size: clamp(15px, 1.65vw, 20px);
-    font-weight: 500;
-    line-height: 1.65;
     margin-top: 28.6px;
     font-size: clamp(15px, 1.53vw, 22px);
     font-weight: 400;
@@ -542,9 +518,6 @@ const desktopStyles = `
   }
 
   .desktop-app .screen {
-    border-radius: 20px;
-    outline: 1px solid #1a4d861a;
-    box-shadow: 0 20px 68px #16457b29;
     border-radius: 12px;
     box-shadow: 3px 4px 21px #29558b33;
   }
@@ -571,19 +544,6 @@ function DesktopLayout() {
   return <>
     <style>{desktopStyles}</style>
     <div className="desktop-shell">
-    <aside className="desktop-intro" aria-labelledby="desktop-intro-title">
-      <div className="desktop-brand">
-        <span className="desktop-brand-symbol">
-          <img src={`${assets}desktop-soar-symbol.svg`} alt="" />
-        </span>
-        <span className="desktop-brand-wordmark">
-          <img src={`${assets}desktop-soar-wordmark.svg`} alt="SOAR" />
-        </span>
-      </div>
-      <h1 id="desktop-intro-title">나에게 맞는<br />청년 지원 사업을<br />찾아보세요</h1>
-      <p>주거, 일자리, 교육, 복지문화까지.<br />내 조건에 맞는 지원 사업을 SOAR에서 만나보세요.</p>
-    </aside>
-    <div className="desktop-app"><App /></div>
       <aside className="desktop-intro" aria-labelledby="desktop-intro-title">
         <div className="desktop-brand">
           <span className="desktop-brand-symbol">
@@ -605,3 +565,4 @@ function DesktopLayout() {
 }
 
 createRoot(document.getElementById('root')).render(<DesktopLayout />);
+
