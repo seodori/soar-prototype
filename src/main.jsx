@@ -486,6 +486,7 @@ const desktopStyles = `
   .desktop-intro h1 {
     margin-top: 8px;
     font-size: clamp(44px, 5.9vw, 80px);
+    font-size: clamp(44px, 5.9vw, 70px);
     font-weight: 600;
     line-height: 120%;
     letter-spacing: -0.055em;
