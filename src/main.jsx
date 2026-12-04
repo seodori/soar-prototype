@@ -445,6 +445,7 @@ const desktopStyles = `
   body {
     --desktop-shell-width: min(calc(100vw - 64px), 1216px);
     --desktop-right-inset: clamp(0px, calc((100vw - 1100px) * 0.215), 73px);
+    --desktop-right-inset: clamp(0px, calc((100vw - 1100px) * 0.309), 105px);
     --desktop-app-center: calc(50% + var(--desktop-shell-width) / 2 - var(--desktop-right-inset) - 180px);
     background: linear-gradient(233.04deg, #005cbb 12.012%, #002a55 126.65%);
     background-attachment: fixed;
@@ -565,4 +566,3 @@ function DesktopLayout() {
 }
 
 createRoot(document.getElementById('root')).render(<DesktopLayout />);
-
