@@ -471,19 +471,23 @@ const desktopStyles = `
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: #1768cc;
   }
 
-  .desktop-brand img:first-child { width: 28px; }
-  .desktop-brand img:last-child { width: 72px; }
+  .desktop-brand-symbol {
+    display: grid;
+    width: 50.125px;
+    height: 48.471px;
+    place-items: center;
+  }
+
+  .desktop-brand-symbol img { transform: rotate(4.13deg); }
+  .desktop-brand-wordmark img { margin-inline: -0.64px; }
 
   .desktop-intro h1 {
-    margin-top: clamp(24px, 6vh, 60px);
-    font-size: clamp(44px, 5.4vw, 80px);
-    font-weight: 750;
-    line-height: 1.1;
+    margin-top: 8px;
+    font-size: clamp(44px, 5.9vw, 80px);
+    font-weight: 600;
+    line-height: 120%;
     letter-spacing: -0.055em;
   }
 
@@ -520,8 +524,12 @@ function DesktopLayout() {
     <div className="desktop-shell">
     <aside className="desktop-intro" aria-labelledby="desktop-intro-title">
       <div className="desktop-brand">
-        <img src={`${assets}intro-logo.svg`} alt="" />
-        <img src={`${assets}intro-wordmark.svg`} alt="SOAR" />
+        <span className="desktop-brand-symbol">
+          <img src={`${assets}desktop-soar-symbol.svg`} alt="" />
+        </span>
+        <span className="desktop-brand-wordmark">
+          <img src={`${assets}desktop-soar-wordmark.svg`} alt="SOAR" />
+        </span>
       </div>
       <h1 id="desktop-intro-title">나에게 맞는<br />청년 지원 사업을<br />찾아보세요</h1>
       <p>주거, 일자리, 교육, 복지문화까지.<br />내 조건에 맞는 지원 사업을 SOAR에서 만나보세요.</p>
@@ -532,4 +540,3 @@ function DesktopLayout() {
 }
 
 createRoot(document.getElementById('root')).render(<DesktopLayout />);
-
