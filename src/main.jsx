@@ -436,4 +436,20 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+function DesktopLayout() {
+  const assets = `${import.meta.env.BASE_URL}assets/`;
+  return <div className="desktop-shell">
+    <aside className="desktop-intro" aria-labelledby="desktop-intro-title">
+      <div className="desktop-brand">
+        <img src={`${assets}intro-logo.svg`} alt="" />
+        <img src={`${assets}intro-wordmark.svg`} alt="SOAR" />
+      </div>
+      <h1 id="desktop-intro-title">나에게 맞는<br />청년 지원 사업을<br />찾아보세요</h1>
+      <p>주거, 일자리, 교육, 복지문화까지.<br />내 조건에 맞는 지원 사업을 SOAR에서 만나보세요.</p>
+    </aside>
+    <div className="desktop-app"><App /></div>
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<DesktopLayout />);
+
